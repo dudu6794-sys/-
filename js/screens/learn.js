@@ -27,7 +27,7 @@ OR.screen('learn',function(a){return Promise.all([OR.need('shelf'),OR.need('hala
  var keep=Object.keys(at).filter(function(id){return r[0].byId[id]}).sort(function(x,y){return at[y].at-at[x].at}).slice(0,3);
  return Promise.all(keep.map(function(id){return OR.pardes.label('book/'+id+'/'+at[id].c)})).then(function(L){
   return {t:'הלימוד של היום',tab:'pardes',html:ui.top('הלימוד של היום',{sub:d.hebrew?d.hebrew.d+' ב'+d.month:''})+OR.trail.html()+
-   '<div class="lrn"><div class="sec" style="padding-top:10px"><p class="sub">מה שנלמד מסמנים בעיגול, והיום נרשם.</p>'+ui.rows(rows)+'</div>'+
+   '<div class="lrn"><div class="sec" style="padding-top:10px"><p class="sub">מה שנלמד מסמנים בעיגול, והיום נרשם.</p>'+ui.rows(rows)+'</div>'+(OR.shiurRow?'<div class="sec" style="padding-top:10px">'+OR.shiurRow()+'</div>':'')+
    (m&&al.length?ui.sec('הפרשה לפי העולים','<div class="rows lrn-al">'+al.map(function(x){return ui.row({to:x.to,over:x.on?'של היום':'',t:x.t,s:x.s})}).join('')+'</div>',{sub:m.t}):'')+
    (keep.length?ui.sec('הסדר שלי',ui.rows(keep.map(function(id,i){return ui.row({to:'book/'+id+'/'+at[id].c+(at[id].u>1?'/'+at[id].u:''),icon:ui.pi('redribbon',44),over:'להמשיך',t:OR.gloss?OR.gloss.expand(L[i],'label'):L[i]})}))):'')+
    '<div class="sec">'+ui.a('pardes','לכל הספרים','btn lite')+'</div></div>'}})})});

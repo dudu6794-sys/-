@@ -203,5 +203,5 @@ OR.prep.seasons=function(a){var v=function(mn,d){return ((mn+5)%13)*31+d};return
 })();
 
 /* ציור שעוד לא הגיע לא מראה סימן שבור */
-document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='IMG')i.style.visibility='hidden'},true);
+document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='IMG')i.style.visibility='hidden'},true);document.addEventListener('load',function(e){var i=e.target;if(i&&i.tagName==='IMG'&&i.style.visibility==='hidden')i.style.visibility=''},true);
 document.addEventListener('load',function(e){var i=e.target;if(i&&i.tagName==='IMG')i.style.visibility=''},true);

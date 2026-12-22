@@ -15,28 +15,47 @@ OR.screen('siddur',function(){return Promise.all([OR.need('communities'),OR.need
  (night.length?ui.sec('בוקר, דרך ולילה',ui.rows(night.map(r))):'')+
  ui.sec('ברכות',ui.rows((c.bless||[]).filter(function(x){return x.key!=='food'}).map(r).concat([ui.row({to:'bless',icon:ui.pi('fig',46),t:'מה מברכים?',s:'כל מאכל, לפני ואחרי'}),ui.row({to:'moments',icon:ui.pi('rainbow',46),t:'ברכות של רגע',s:'קשת, ברק, ים, בגד חדש, בשורה טובה'})])))+
  ((c.shabbat||[]).length||(c.special||[]).length?ui.sec('שבת ומועד',ui.rows((c.shabbat||[]).concat(c.special||[]).map(r))):'')+
+ feasts(n)+
  ui.sec('שירה ומוסר',ui.rows([ui.row({to:'shira',icon:ui.pi('lyre',46),t:'פרק שירה',s:'מה אומרת כל ברייה'}),ui.row({to:'book/letter',icon:ui.pi('letter',46),t:'איגרת הרמב״ן',s:'מכתב של אב לבנו, לקרוא פעם בשבוע'}),ui.row({to:'psalms/tikun',icon:ui.pi('crownharp',46),t:'התיקון הכללי',s:'עשרת המזמורים'}),ui.row({to:'mitzvot',icon:ui.pi('scroll',46),t:'תרי״ג מצוות',s:'לפי נושא, עם הטעם והדינים'})]))+
  ui.sec('מהלב',ui.rows([ui.row({to:'petitions',icon:ui.pi('heart',46),t:'תפילות אישיות',s:me.life==='single'?'על הזיווג, הפרנסה, הרפואה וההורים':me.life==='married'?(me.kids?'על הילדים, הבית, הפרנסה והרפואה':'על הבית, הפרנסה והרפואה'):'על הבית, הפרנסה, הרפואה והזיווג'})]))+
  (G?ui.sec('איך עושים?',ui.rows(G.top(me.g).map(function(g){return ui.row({to:'guide/'+g.id,icon:ui.pi(/תפילין/.test(g.t)?'tefillin':/חלה/.test(g.t)?'challah':/נר/.test(g.t)?'candles':/ידיים/.test(g.t)?'washcup':/ציצית|טלית/.test(g.t)?'redribbon':/הבדלה/.test(g.t)?'havdala':/קידוש/.test(g.t)?'cup':'letter',46),t:g.t,s:g.s||''})})),{more:['guides','כל המדריכים']}):'')}})});
+/* מועדים וחגים: ההגדה, המגילות ופרקי אבות. הקרוב בלוח ראשון, וכולם נשארים תחת ״עוד״.
+   [מקום, שם, לאיזה מועד, ציור, חודש ויום של ההתחלה, ושל הסוף] */
+var FEAST=[['book/haggadah','ההגדה של פסח','לליל הסדר','cup',1,1,1,15],['book/t30','שיר השירים','לפסח','almond',1,14,1,21],['book/m39','פרקי אבות','לשבתות שבין פסח לשבועות','greenbook',1,22,3,5],['book/t31','מגילת רות','לשבועות','sheaf',3,4,3,7],['book/t32','מגילת איכה','לתשעה באב','candle2',5,1,5,9],['book/t33','מגילת קהלת','לסוכות','grape',7,14,7,22],['book/t34','מגילת אסתר','לפורים','parchment',12,1,12,15]];
+function feasts(n){var d=en().day(n.focusIso),v=function(m,x){return ((m+5)%13)*31+x},now=v(d.monthNum,d.day);
+ var l=FEAST.map(function(x){var pm=function(m){return m===12&&d.leap?13:m},a=v(pm(x[4]),x[5]),b=v(pm(x[6]),x[7]);return [now>=a&&now<=b?0:(a-now+403)%403,x]}).sort(function(x,y){return x[0]-y[0]}).map(function(z){var x=z[1];return ui.row({to:x[0],icon:ui.pi(x[3],46),over:z[0]===0?'עכשיו':'',t:x[1],s:x[2]})});
+ return ui.sec('מועדים וחגים',ui.rows(l.slice(0,2))+'<details class="fold"><summary>עוד '+(l.length-2)+'</summary>'+ui.rows(l.slice(2))+'</details>')}
 /* ---------- קריאה ---------- */
 function lines(b,special){
  var o='',i=0;if(b.lines&&b.lines.length)return b.lines.map(function(x){return x.label?'<p class="say">'+E(x.label)+'</p>'+one(x):one(x)}).join('');
  function one(x){return x.role==='הנחיה'?'<p class="say">'+E(x.text)+'</p>':'<p class="l" data-l="'+b.id+'.'+(i++)+'"><span class="who">'+E(x.role)+'</span>'+OR.txt(x.text)+'</p>'}
  return String(b.text||'').split('\n').filter(function(x){return x.trim()}).map(function(x,j){return '<p class="l'+(special?' add':'')+'" data-l="'+b.id+'.'+j+'">'+OR.txt(x)+'</p>'}).join('')
 }
-OR.blocks=function(bs){return bs.map(function(b){
+OR.blocks=function(bs,pd){return bs.map(function(b){var q=pd&&pd[b.id]?'<button type="button" class="pdq" data-do="ppd:'+b.id+'" aria-label="פרדס על '+E(b.t||'הקטע הזה')+'">פרדס</button>':'';
  if(b.k==='guide')return '<div class="gd" id="b-'+b.id+'">'+(b.t?'<h2>'+E(b.t)+'</h2>':'')+'<p class="say">'+E(b.text||'')+'</p></div>';
- return '<section class="bl" id="b-'+b.id+'">'+(b.t?'<h2><button type="button" data-do="onpart:'+b.id+'">'+E(b.t)+'</button></h2>':'')+(b.tag?'<p class="say">'+E(b.tag)+'</p>':'')+lines(b,b.special)+'</section>'}).join('')};
+ return '<section class="bl" id="b-'+b.id+'">'+(b.t?'<h2><button type="button" data-do="onpart:'+b.id+'">'+E(b.t)+'</button>'+q+'</h2>':q?'<p class="pdr">'+q+'</p>':'')+(b.tag?'<p class="say">'+E(b.tag)+'</p>':'')+lines(b,b.special)+'</section>'}).join('')};
 var last=null;
+/* ---------- פרדס על התפילה ----------
+   לכל קטע שיש לו: לחצן שקט ליד הכותרת. קודם לפי שם הקטע. לפי המילים רק כשאין לקטע שם משלו בתפילה הזאת, ופעם אחת בלבד.
+   חזרת הש״ץ ומזמורי תהילים נשארים נקיים. ״אהבה רבה״ (pp-20) רק לפי שם הברכה: המילים נמצאות גם בתפילות אחרות. */
+var LAY={pshat:'p',remez:'r',drash:'d',sod:'s','פשט':'p','רמז':'r','דרש':'d','סוד':'s',p:'p',r:'r',d:'d',s:'s'},pmap={};
+function prayPardes(key,bs){
+ var P=OR.sets.praypardes,o={},used={},birkat=key==='birkat';if(!P||!bs)return o;var bare=function(s){return OR.bare(s||'').replace(/־/g,' ').replace(/\s+/g,' ').trim()};
+ var L=P.filter(function(x){return birkat?!/בעמידה/.test(x.sec):!/בברכת המזון/.test(x.sec)}),B=bs.filter(function(b){return b.k!=='guide'}).map(function(b){return {id:b.id,t:bare(b.t),x:bare(b.text||(b.lines||[]).map(function(l){return l.text}).join(' '))}});
+ function rx(x,k){try{return x[k]&&(x['_'+k]=x['_'+k]||new RegExp(x[k]))}catch(e){return null}}
+ B.forEach(function(b){var l=L.filter(function(x){var r=rx(x,'h');return r&&!used[x.id]&&r.test(b.t)}).slice(0,2);if(l.length){o[b.id]=l;l.forEach(function(x){used[x.id]=1})}});
+ B.forEach(function(b){if(o[b.id]||/^(תהלים|תהילים|מזמור|חזרת הש)/.test(b.t))return;var l=L.filter(function(x){var r=x.id!=='pp-20'&&rx(x,'w');return r&&!used[x.id]&&r.test(b.x)});if(l.length&&l.length<3){o[b.id]=l;l.forEach(function(x){used[x.id]=1})}});
+ return o}
+OR.act.ppd=function(id){var l=pmap[id];if(!l)return;var b=last&&last.blocks.find(function(x){return x.id===id});OR.sheet('פרדס · '+(b&&b.t||l[0].sec),OR.pardesCards([].concat.apply([],l.map(function(x){return x.cards})).map(function(c){return {k:LAY[c.layer]||'p',t:c.t,b:c.b,src:c.src}})))};
 OR.screen('pray',function(a){
  var key=a[0],part=a[1]&&!/^\d{4}-/.test(a[1])?a[1]:'',n=OR.clock(),iso=/^\d{4}-/.test(a[1]||'')?a[1]:/^(shacharit|mincha|arvit)$/.test(key)?(key===n.svc?n.svcIso:key==='arvit'&&!n.night?en().add(n.iso,1):n.focusIso):n.focusIso;
  if(!en().build)return {t:'סידור',tab:'siddur',trail:false,html:ui.top('סידור')+ui.empty('הנוסח נבדק עכשיו מילה במילה','המסך הזה נפתח בתצוגה בעדכון הבא.')};
  if(visit.key!==key||visit.iso!==iso)visit={key:key,iso:iso};
  var ctx=OR.ctx(iso),need=en().needs(key,ctx);
- return Promise.all(need.map(OR.pack).concat([OR.need('communities')])).then(function(){
-  var p=en().build(key,OR.ctx(iso)),d=en().day(iso,{walled:ctx.walled}),svc=/^(shacharit|mincha|arvit|musaf)$/.test(key),me=OR.me();last=p;
+ return Promise.all(need.map(OR.pack).concat([OR.need('communities'),OR.need('praypardes').catch(function(){})])).then(function(){
+  var p=en().build(key,OR.ctx(iso)),d=en().day(iso,{walled:ctx.walled}),svc=/^(shacharit|mincha|arvit|musaf)$/.test(key),me=OR.me();last=p;pmap=p.unsupported?{}:prayPardes(key,p.blocks);
   var bar=svc&&!p.unsupported?'<div class="chips line pb">'+(me.g==='f'&&!me.minyan?'':ui.chip({act:'pm:alone',t:'ביחיד',on:!ctx.minyan})+ui.chip({act:'pm:minyan',t:'במניין',on:ctx.minyan}))+ui.chip({act:'pl:brief',t:'קצר',on:ctx.mode==='brief'})+ui.chip({act:'pl:full',t:'מלא',on:ctx.mode==='full'})+(d.fast&&!d.yomtov?ui.chip({act:'pf',t:'אני בצום',on:!!ctx.fasting}):'')+'</div>':'';
-  var opt=options(key,p,d),body=p.unsupported?ui.empty(p.title,(p.notice||'')+(TMP[ctx.rite]?' '+TMP[ctx.rite][2]:''),(TMP[ctx.rite]?ui.b('tmprite:'+ctx.rite,'להתפלל בינתיים ב'+TMP[ctx.rite][1],'btn')+' ':'')+ui.b('setrites','לבחור נוסח אחר','btn ghost')):'<div class="txt pray">'+OR.blocks(p.blocks)+'</div>';
+  var opt=options(key,p,d),body=p.unsupported?ui.empty(p.title,(p.notice||'')+(TMP[ctx.rite]?' '+TMP[ctx.rite][2]:''),(TMP[ctx.rite]?ui.b('tmprite:'+ctx.rite,'להתפלל בינתיים ב'+TMP[ctx.rite][1],'btn')+' ':'')+ui.b('setrites','לבחור נוסח אחר','btn ghost')):'<div class="txt pray">'+OR.blocks(p.blocks,pmap)+'</div>';
   return {t:p.title,tab:'siddur',html:ui.top(p.title,{sub:(iso!==n.focusIso&&key!=='arvit'||iso!==n.svcIso&&key==='arvit'?'':'')+[d.hebrew.d+' ב'+d.month,'נוסח '+OR.rites[ctx.rite]].join(' · '),tools:ui.b('jump',OR.i('list',21),'ib','דילוג לקטע')+OR.read.tools()})+OR.read.bar+bar+opt+(p.notice&&!p.unsupported?'<p class="adds" style="margin:12px var(--gut);width:auto"><b>שימו לב</b><span>'+E(p.notice)+'</span></p>':'')+body+
    (p.unsupported?'':'<div class="fin">'+ui.b('amen:'+key,OR.did.has(key)?'נאמרה. ישר כוח':OR.say({plain:'סיימתי',short:'סיימתי',warm:'סיימתי, תודה לה׳',hasid:'סיימתי בשמחה'}),'btn')+'</div>'),
    after:function(r,o){var go=part&&document.getElementById('b-'+part);if(!p.unsupported)OR.read.attach(r,{key:'pray/'+key+'/'+iso,title:p.title,hours:3,fresh:!!go});if(go&&!o.back)setTimeout(function(){OR.act.jt(part);go.classList.add('here');setTimeout(function(){go.classList.remove('here')},2400)},60)},leave:OR.read.detach}})});

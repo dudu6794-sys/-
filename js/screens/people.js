@@ -34,7 +34,7 @@ OR.screen('people',function(args){if(args[0])return list(args);return Promise.al
  '<div id="pmain"><div class="in">'+figure(fig)+'</div>'+(hil.length?ui.sec('גם היום הילולא','<div class="rows">'+hil.map(function(p){return row(p)}).join('')+'</div>'):'')+
  (home.length?ui.sec('גדולי '+(c?c.n:''),gallery(home.slice(0,10)),{more:['people/house/'+me.father,home.length>10?'כל '+home.length:'לרשימה']}):'')+
  (hm.length?ui.sec('גדולי '+m.n+', מהבית של אמא',gallery(hm.slice(0,10)),{more:['people/house/'+me.mother,'לרשימה']}):'')+
- '<p class="in phl">'+ui.a('houses','שורשים · כל הקהילות'+OR.i('next',14),'more')+'</p>'+
+ '<p class="in phl">'+ui.a('houses','שורשים · כל הקהילות'+OR.i('next',14),'more')+'</p>'+(OR.treeRow?'<div class="in">'+OR.treeRow()+'</div>':'')+
  (me.g==='f'?wom:'')+ui.sec('שרשרת הדורות',AGES.map(function(g){var l=g[1].filter(function(e){return P.era[e]});return l.length?'<h3 class="age"><span>'+g[0]+'</span></h3><div class="eras">'+l.map(function(e,i){return ui.a('people/era/'+e,A.pic(EPIC[e],{small:i||l.length%3!==1})+'<b>'+A.ERA_NAMES[e]+'</b><small>'+P.era[e].length+' דמויות</small>','era')}).join('')+'</div>':''}).join(''),{cls:'ages'})+
  (tr.length>9?ui.sec('שנים עשר השבטים','<div class="tribes">'+tr.map(function(p){return ui.a('person/'+p.id,OR.seal(p,{size:84,sym:1})+'<b>'+E(p.s||p.n)+'</b>'+(p.sym&&OR.symName(p.sym)?'<small>'+E(OR.symName(p.sym))+'</small>':''))}).join('')+'</div><p class="srcl trs">צבעי הדגלים לפי '+ui.a('book/rb4/2/7','במדבר רבה ב׳, ז׳')+'</p>'):'')+
  (me.g==='f'?'':wom)+'</div>',
@@ -72,6 +72,8 @@ OR.pardesBox=function(items,o){
   return '<div class="pdl pd-'+L[0]+'"><div class="pdk"><b>'+L[1]+'</b><small>'+L[2]+'</small></div><div class="pds">'+a.map(it).join('')+(b.length?'<details class="pdm"><summary>עוד '+b.length+'</summary>'+b.map(it).join('')+'</details>':'')+'</div></div>'}).join('');
  var c=(o.chips||[]).length?'<div class="pdc"><h3>עוד בעניין</h3><div class="chips">'+o.chips.map(function(x){return ui.chip(x)}).join('')+'</div></div>':'';
  return h||c?'<section class="pdb"'+(o.id?' id="'+o.id+'"':'')+'>'+(h?'<h2>'+E(o.t||'פרדס')+'</h2><p class="sub">'+E(o.sub||'איפה זה כתוב. לחיצה פותחת את הספר במקום המדויק.')+'</p>'+h:'')+c+'</section>':''};
+/* אותה תיבה, לכרטיסים שיש בהם טקסט: [{k,t,b,src:[[שם, מקום]]}] */
+OR.pardesCards=function(l){return LV.map(function(L){var a=l.filter(function(x){return x.k===L[0]});return a.length?'<div class="pdl"><div class="pdk"><b>'+L[1]+'</b><small>'+L[2]+'</small></div><div class="pds">'+a.map(function(x){return '<div class="pdc1"><b>'+E(x.t)+'</b><p>'+E(x.b)+'</p>'+((x.src||[]).length?'<p class="srcl">'+x.src.map(function(s){return ref(s)}).join('<br>')+'</p>':'')+'</div>'}).join('')+'</div></div>':''}).join('')};
 /* שורה מתוך הספר עצמו, למקור שאין לו עדיין משפט משלנו */
 function snip(t,at){t=OR.bare(String(t||'').replace(/<[^>]*>/g,' ')).replace(/יהוה/g,'ה׳').replace(/־/g,' ').replace(/[׀׃]/g,'').replace(/\s+/g,' ').trim();var w=t.split(' ');if(at>3&&w.length>at){w=w.slice(at-2);t='…'+w.join(' ')}return t.length>78?t.slice(0,t.lastIndexOf(' ',74))+'…':t}
 OR.pardesFill=function(root){[].forEach.call((root||document).querySelectorAll('[data-snip]'),function(e){var go=function(){var p=OR.pardes.parse(e.dataset.snip),at=+e.dataset.at||0;delete e.dataset.snip;if(!p||!p.c)return;OR.pack(p.id).then(function(R){var c=R[p.c-1];e.textContent=snip(c&&c[(p.u||1)-1],at)}).catch(function(){})};

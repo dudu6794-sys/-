@@ -54,7 +54,7 @@ function tabHistory(H,S){
   (h.note?'<div class="sec">'+note(h.note)+'</div>':'');
 }
 
-OR.screen('community',function(a){return Promise.all([OR.need('communities'),houses()].concat(['people','stories','hilulot'].map(function(x){return OR.need(x).catch(function(){})}))).then(function(r){
+OR.screen('community',function(a){return Promise.all([OR.need('communities'),houses()].concat(['people','stories','hilulot','housestudy'].map(function(x){return OR.need(x).catch(function(){})}))).then(function(r){
  var c=OR.community(a[0]);if(!c)return {t:'',html:ui.top('')+ui.empty('הקהילה לא נמצאה','')};
  var me=OR.me(),P=OR.sets.people,S=OR.sets.stories,H=OR.sets.hilulot,D=r[1],house=(D.houses||{})[c.id],L=A.look(c.id),fam=OR.family(c.id),t=OR.engine.day(OR.clock().focusIso),mine=me.father===c.id||me.mother===c.id;
  var greats=OR.greats(c.id);
@@ -74,8 +74,9 @@ OR.screen('community',function(a){return Promise.all([OR.need('communities'),hou
  var near=OR.sets.communities.list.filter(function(x){return x.id===c.parent||c.parent&&x.parent===c.parent&&x.id!==c.id});
  var quick=((D.quick||{})[c.id]||[]).map(function(x){return ui.row({to:x[0],icon:OR.i('book',22),t:x[1],s:x[2]})});
  var cx={p:(c.greats||c.sages||[]),c:[c.id,c.parent].filter(Boolean),e:['rishonim','acharonim','recent']};
- function cus(x){return '<details class="cus"'+(x.when===now?' open':'')+'><summary><b>'+E(x.t)+'</b><small>'+(WHEN[x.when]||'')+'</small></summary><p>'+OR.linkNames(E(x.b),cx)+'</p>'+(x.src?'<p class="srcl">'+OR.refLink(Array.isArray(x.src[0])?x.src[0]:x.src)+'</p>':'')+'</details>'}
+ function cus(x){return '<details class="cus"'+(x.when===now?' open':'')+'><summary><b>'+E(x.t)+'</b><small>'+(WHEN[x.when]||'')+'</small></summary><p>'+OR.linkNames(E(x.b),cx)+'</p>'+(OR.studyOf?OR.studyOf(x.id):'')+(x.src?'<p class="srcl">'+OR.refLink(Array.isArray(x.src[0])?x.src[0]:x.src)+'</p>':'')+'</details>'}
  var chips=function(l){return '<div class="chips">'+l.map(function(x){return ui.chip({to:'community/'+x.id,t:x.n})}).join('')+'</div>'};
+ var shown={};(c.moments||[]).filter(function(x){return !x.who||x.who==='all'||x.who===me.g}).concat(cu).forEach(function(x){if(x.id)shown[x.id]=1});
  var read=readSet(),unread=st.filter(function(s){return !read[s.id]});
  var tales=house?(st.length?ui.sec(unread.length?'סיפור מהבית':'לחזור לסיפור אהוב',tale(unread[0]||st[0],read,'big')+ui.a('community/'+c.id+'/stories','לכל '+st.length+' הסיפורים','more'))+tiles(house.tiles.t,house.tiles.l)+(house.more||[]).map(function(g){return tiles(g.t,g.l)}).join(''):'')
   :(st.length?ui.sec('סיפורים מהבית',st.slice(0,5).map(function(s,i){return OR.tale(s,{cls:i?'':'big'})}).join(''),{more:['stories/house/'+c.id,'עוד '+(st.length>5?'('+st.length+')':'')]}):'');
@@ -87,9 +88,10 @@ OR.screen('community',function(a){return Promise.all([OR.need('communities'),hou
   (quick.length?'<div class="sec" style="padding-top:12px">'+ui.rows(quick)+'</div>':'')+
   (house?tales:'')+
   (greats.length?ui.sec('גדולי הבית','<div class="kin wide">'+greats.slice(0,12).map(function(p){return ui.a('person/'+p.id,OR.seal(p,{size:72})+'<b>'+E(p.s||p.n)+'</b><small>'+E(OR.years(p)||A.ERA_NAMES[p.era])+'</small>')}).join('')+'</div>',{more:[house?'community/'+c.id+'/sages':'people/house/'+c.id,'כולם']}):'')+
-  ((c.moments||[]).length?ui.sec('הרגעים של הבית',c.moments.filter(function(x){return !x.who||x.who==='all'||x.who===me.g}).map(function(x,i){return '<div class="mom">'+A.pic([A.face(c.id)].concat(L.more)[(i+1)%(L.more.length+1)],{small:1})+'<div><h3>'+E(x.t)+'</h3><p>'+OR.linkNames(E(x.b),cx)+'</p></div></div>'}).join('')):'')+
+  ((c.moments||[]).length?ui.sec('הרגעים של הבית',c.moments.filter(function(x){return !x.who||x.who==='all'||x.who===me.g}).map(function(x,i){return '<div class="mom">'+A.pic([A.face(c.id)].concat(L.more)[(i+1)%(L.more.length+1)],{small:1})+'<div><h3>'+E(x.t)+'</h3><p>'+OR.linkNames(E(x.b),cx)+'</p>'+(OR.studyOf?OR.studyOf(x.id):'')+'</div></div>'}).join('')):'')+
   (house?'':tales)+
   (cu.length?ui.sec('המנהגים שלנו',cu.map(cus).join(''),{sub:'מנהג אבותיכם בידיכם. במקום שהמנהג אצלכם שונה, הולכים לפי הבית.'}):'')+
+  (OR.houseStudy?OR.houseStudy(c,shown):'')+
   ((c.sayings||[]).length?ui.sec('מפיהם',c.sayings.map(function(x){return '<blockquote class="say2"><p>'+E(x.b||x.t)+'</p><footer>'+E(x.n||x.who1||'')+(x.src?' · '+OR.refLink(Array.isArray(x.src[0])?x.src[0]:x.src):'')+'</footer></blockquote>'}).join('')):'')+
   (hs.length?ui.sec('ההילולות של השנה',ui.rows(hs.slice(0,6).map(function(r){var p=P&&P.byId[r.p]||{id:r.p,n:r.n,era:'acharonim',c:r.c};return ui.row({to:'person/'+r.p,icon:OR.seal(p,{size:44}),over:OR.gem(r.d)+' ב'+r.m+(o(r)===0?' · היום':''),t:p.s||r.n,s:p.lead||''})})),{more:hs.length>6?['calendar','בלוח']:null}):'')+
   ((c.songs||[]).length||(c.books||[]).length?ui.sec('שירים וספרים',ui.rows(songRows(c).concat((c.books||[]).slice(0,6).map(function(b){var n=OR.bookName?OR.bookName(b):'';return n?ui.row({to:'book/'+b,icon:OR.i('book',22),t:n}):''})))):'')+
@@ -108,7 +110,7 @@ OR.houseAfter=function(s){
 
 /* ---------- שורשים: כל הקהילות, עם חיפוש וסינון ---------- */
 function norm(v){return String(v||'').replace(/[\u0591-\u05c7'׳״"’]/g,'').replace(/[ךםןףץ]/g,function(x){return 'כמנפצ'['ךםןףץ'.indexOf(x)]}).replace(/[^א-תa-z0-9]+/gi,' ').trim().toLowerCase()}
-function roots(){return Promise.all([OR.need('communities'),OR.need('people').catch(function(){}),OR.need('shelf').catch(function(){})]).then(function(r){
+function roots(){return Promise.all([OR.need('communities'),OR.need('people').catch(function(){}),OR.need('shelf').catch(function(){}),OR.need('housestudy').catch(function(){})]).then(function(r){
  var C=r[0],P=r[1],S=r[2],me=OR.me();
  function mine(c){return c.id===me.father||c.id===me.mother}
  var list=C.list.slice().sort(function(a,b){return mine(b)-mine(a)||a.n.localeCompare(b.n,'he')});
@@ -119,7 +121,7 @@ function roots(){return Promise.all([OR.need('communities'),OR.need('people').ca
  var chip=function(k,n){return '<button type="button" class="chip'+(k?'':' on')+'" aria-pressed="'+(!k)+'" data-g="'+k+'">'+E(n)+'</button>'};
  return {t:'שורשים',tab:'people',html:ui.top('שורשים',{sub:'כל הקהילות והמסורות'})+
   '<div class="sec hs-find"><input type="search" autocomplete="off" enterkeyhint="search" placeholder="קהילה, עיר, חכם או ספר" aria-label="חיפוש קהילה לפי שם, עיר, חכם או ספר">'+
-  '<div class="chips">'+chip('','הכול')+OR.GROUPS.map(function(g){return chip(g[0],g[1])}).join('')+'</div><p class="hs-note" role="status"></p><div class="hs-list"></div></div>',
+  '<div class="chips">'+chip('','הכול')+OR.GROUPS.map(function(g){return chip(g[0],g[1])}).join('')+'</div><p class="hs-note" role="status"></p><div class="hs-list"></div></div>'+(OR.sets.housestudy&&OR.sets.housestudy.world().length?'<div class="sec">'+ui.rows([ui.row({to:'house-study/world',icon:ui.pi('ship',44),t:'קהילות בעולם',s:'לימוד קצר מדרום אפריקה ועד קנדה'})])+'</div>':''),
   after:function(q){
    var box=q.querySelector('.hs-find'),field=box.querySelector('input'),out=box.querySelector('.hs-list'),n=box.querySelector('[role=status]'),btns=[].slice.call(box.querySelectorAll('[data-g]')),g='';
    function draw(){

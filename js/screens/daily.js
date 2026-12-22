@@ -19,6 +19,7 @@ OR.dailyBox=function(n,d){
  var H=OR.sets.halacha,S=OR.sets.stories,Q=OR.sets.qa,rows=[],eve=n.min>=17*60+30||n.min<4*60,h=H&&H.today(d.iso),kids=S&&OR.fresh.pick('bed',S.list.filter(function(s){return s.kids&&(!OR.sets.bedtime||OR.sets.bedtime.byId[s.id])}).map(function(s){return {id:s.id,s:s}}).filter(function(x){return !OR.store.get('read',{})[x.id]}),1,d.iso)[0];
  if(eve&&kids)rows.push(ui.row({to:'story/'+kids.id+'/bed',icon:ui.pi('bed',46),over:'סיפור לפני השינה',t:kids.s.t,s:(kids.s.mins||1)+' דק׳ · לקרוא לילדים'}));
  if(h)rows.push(ui.row({to:'halacha/'+h.id,icon:ui.pi('greenbook',46),over:'הלכה ליום הזה',t:h.t,s:OR.halHint(h)}));
+ var hs=OR.studyToday?OR.studyToday(d):'';if(hs)rows.push(hs);
  if(Q){var q=OR.fresh.pick('qa',Q.list.filter(mine),1,d.iso)[0];if(q)rows.push(ui.row({to:'q/'+q.id,icon:ui.pi('search',46),over:'שאלה אחת',t:q.q,s:q.topic}))}
  if(!eve&&kids)rows.push(ui.row({to:'stories/kids',icon:ui.pi('bed',46),over:'לילדים',t:'סיפורים לפני השינה',s:'קצרים, עם שאלה לסוף'}));
  rows.push(ui.row({to:'hard',icon:ui.pi('heart',46),t:'כשקשה לי',s:'מילה טובה, פרק תהילים וסיפור אחד'}));
