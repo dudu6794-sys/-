@@ -4,8 +4,8 @@
 var ui=OR.ui,A=OR.art,E=OR.esc;
 OR.prep.stories=function(a){var o={list:a,byId:{}};a.forEach(function(s){o.byId[s.id]=s});
  /* בחירה יומית: קודם מהבית, ולאישה קודם סיפורי נשים */
- o.pick=function(me,d,n,moment){var f=OR.family(me.father),m=me.mother?OR.family(me.mother):{},seen=OR.store.get('read',{}),seed=OR.art.hash(d.iso);
-  return a.filter(function(s){return (!s.who||s.who==='all'||s.who===me.g)&&(!moment||(s.tags||[]).indexOf(moment)>=0)}).map(function(s){var h=(s.c||[]).some(function(c){return f[c]})?26:(s.c||[]).some(function(c){return m[c]})?18:0,w=(s.who===me.g?12:0)+OR.nearHeart(s);return [h+w-(seen[s.id]?60:0)+OR.art.hash(s.id+seed)%40,s]}).sort(function(x,y){return y[0]-x[0]}).slice(0,n).map(function(x){return x[1]})};return o};
+ o.pick=function(me,d,n,moment){var f=OR.family(me.father),m=me.mother?OR.family(me.mother):{},seen=OR.store.get('read',{}),seed=d.iso;
+  return a.filter(function(s){return (!s.who||s.who==='all'||s.who===me.g)&&(!moment||(s.tags||[]).indexOf(moment)>=0)}).map(function(s){var h=(s.c||[]).some(function(c){return f[c]})?26:(s.c||[]).some(function(c){return m[c]})?18:0,w=(s.who===me.g?12:0)+OR.nearHeart(s);return [h+w-(seen[s.id]?60:0)+OR.shuffle(s.id,seed)%40,s]}).sort(function(x,y){return y[0]-x[0]}).slice(0,n).map(function(x){return x[1]})};return o};
 OR.screen('stories',function(a){return Promise.all([OR.need('stories'),OR.need('communities')]).then(function(r){
  var S=r[0],me=OR.me(),d=OR.engine.day(OR.clock().focusIso),mode=a[0]||'',k=a[1]?decodeURIComponent(a[1]):'',l,t='סיפורי צדיקים',seen=OR.store.get('read',{}),tags={};
  S.list.forEach(function(s){(s.tags||[]).forEach(function(x){tags[x]=(tags[x]||0)+1})});
@@ -33,12 +33,12 @@ OR.screen('story',function(a,cv){return Promise.all([OR.storyOf(a[0]),OR.need('c
  return {t:s.t,tab:'home',kind:'text',html:ui.top('סיפור',{sub:who.map(function(p){return p.s||p.n}).join(', '),tools:ui.b('sharest:'+s.id,OR.i('share',21),'ib','שיתוף')+ui.b('textsize',OR.i('textsize',21),'ib','גודל ותצוגה')})+OR.trail.html()+A.hero(paint,'psty')+(who[0]?A.strip(who[0]):ui.band())+
   '<article class="prose st" style="font-size:calc(var(--fs)*.79)"><h1>'+E(s.t)+'</h1>'+ui.paras(x.b,{p:x.p||s.people,c:s.c,e:x.p||(s.people||[]).length?[]:OR.erasOf(x.src)})+'</article>'+
   (x.src.length?'<p class="in stsrc">'+x.src.slice(0,3).map(function(y){return OR.refLink(y)}).join('')+'</p>':'')+
-  (bed&&bed.ask?'<div class="homeb"><small>לשאול את הילדים</small><p>'+E(bed.ask)+'</p></div>':'')+(x.home?'<div class="homeb"><small>לוקחים הביתה</small><p>'+E(x.home)+'</p></div>':'')+
+  (bed&&bed.ask?'<div class="homeb"><small>'+(me.life==='single'?'לחשוב על זה':'לשאול את הילדים')+'</small><p>'+E(bed.ask)+'</p></div>':'')+(x.home?'<div class="homeb"><small>לוקחים הביתה</small><p>'+E(x.home)+'</p></div>':'')+
   (OR.houseAfter?OR.houseAfter(s)||'':'')+
   (who.length?ui.sec('מי בסיפור','<div class="rows">'+who.map(function(p){return ui.person(p,{size:52})}).join('')+'</div>'):'')+pd.html,
   after:function(root){rd[s.id]=1;OR.store.set('read',rd);if(OR.did.has('moment')===false)OR.did.set('moment');pd.after(root)}}})})});
 OR.act.sharest=function(id){OR.storyOf(id).then(function(z){if(!z)return;var s=z.s,x=z.x;OR.share('*'+s.t+'*\n\n'+x.b.join('\n\n')+(x.home?'\n\nלוקחים הביתה: '+x.home:'')+(x.src.length?'\n\nמקור: '+x.src.map(function(y){return y[0]}).slice(0,2).join(', '):'')+'\nסידור אור יומי'+(OR.config.site?' · '+OR.config.site+'/#story/'+id:''))})};
 /* רגע של אמונה: סיפור קצרצר שמתאים לשעה */
-OR.screen('moment',function(){return OR.need('stories').then(function(S){var n=OR.clock(),h=n.min/60,d=OR.engine.day(n.focusIso),t=h<8.5?'בוקר':h<13?'לפני עבודה':h<17?'בדרך':h<21?'אחרי תפילה':'לפני שינה',s=S.pick(OR.me(),d,1,t)[0]||S.pick(OR.me(),d,1,'moment')[0]||S.pick(OR.me(),d,1)[0];OR.did.set('moment');return s?OR.goStory(s.id):{t:'',html:ui.empty('אין כרגע סיפור','')}})});
+OR.screen('moment',function(){return Promise.all([OR.need('stories'),OR.need('communities').catch(function(){})]).then(function(r){var S=r[0];var n=OR.clock(),h=n.min/60,d=OR.engine.day(n.focusIso),t=h<8.5?'בוקר':h<13?'לפני עבודה':h<17?'בדרך':h<21?'אחרי תפילה':'לפני שינה',s=S.pick(OR.me(),d,1,t)[0]||S.pick(OR.me(),d,1,'moment')[0]||S.pick(OR.me(),d,1)[0];OR.did.set('moment');return s?OR.goStory(s.id):{t:'',html:ui.empty('אין כרגע סיפור','')}})});
 OR.goStory=function(id){setTimeout(function(){OR.go('story/'+id,true)},0);return {t:'',trail:false,html:ui.wait()}};
 })();

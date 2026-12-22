@@ -82,7 +82,7 @@ function card(){
  else if(v==='book'){var n=P.next();p={list:[{n:n}],t:'פרק '+G(n)};k=s.r.length?'הפרק הבא שלך':OR.T('מתחילים מהתחלה','מתחילות מהתחלה');to='psalms/ch/'+n;extra=BOOKS.map(function(b,i){return ui.a('psalms/book/'+(i+1),'ספר '+BN[i])}).slice(0,3).join('')+ui.b('psbooks','עוד')}
  else{p=monthly(d);k='היום, '+G(d.day)+' בחודש';to='psalms/today';extra=ui.b('psday:month','יום אחר בחודש')}
  done=v!=='book'&&p.list.every(function(x){return s.r.indexOf(x.n)>=0});
- return '<section class="now ps-now"><div class="nl">'+ui.pi('harp',74)+'<div class="nt"><span class="k">'+E(k)+'</span><h2>'+E(p.t)+'</h2><p class="u">'+(done?'כבר קראת. ישר כוח':about(mins(words(p.list))))+'</p></div>'+ui.a(to,done?'לקרוא שוב':'לקריאה','btn'+(done?' lite':''))+'</div>'+(extra?'<div class="others">'+extra+'</div>':'')+'</section>'
+ return '<section class="now ps-now"><div class="nl">'+ui.pi('harp',74)+'<div class="nt"><span class="k">'+E(k)+'</span><h2>'+E(p.t)+'</h2><p class="u">'+(done?'כבר קראת. יישר כוח':about(mins(words(p.list))))+'</p></div>'+ui.a(to,done?'לקרוא שוב':'לקריאה','btn'+(done?' lite':''))+'</div>'+(extra?'<div class="others">'+extra+'</div>':'')+'</section>'
 }
 function place(){
  var pl=St.get('place',{}),k=Object.keys(pl).filter(function(x){return /^psalms\//.test(x)}).sort(function(a,b){return pl[b].at-pl[a].at})[0];if(!k)return '';var x=pl[k],m=/^(?:\d+-)?(\d+)\.(\d+)$/.exec(x.l||'');
@@ -127,7 +127,7 @@ var head=function(n,N,sub){return '<header class="ps-h"><span class="ps-n">'+g(n
 var string=function(n){var on=P.has(n);return ui.b('psread:'+n,'<i></i><span>'+(on?'נקרא':'קראתי')+'</span>','gs'+(on?' on':''),(on?'לבטל: ':'')+'קראתי את פרק '+g(n),' aria-pressed="'+on+'"')};
 OR.act.psread=function(v,e){var n=+v,on=!P.has(n),whole=P.mark([n],!on);e.classList.toggle('on',on);e.classList.remove('pl');void e.offsetWidth;if(on)e.classList.add('pl');e.setAttribute('aria-pressed',on);e.querySelector('span').textContent=on?'נקרא':'קראתי';if(whole)book()};
 /* ספר שלם */
-function book(){var b=P.get().b;OR.sheet('ברוך ה׳','<div class="ps-done">'+OR.art.pic(OR.isDark()?'harpnight':'harpblossom')+'<h3>'+(b===1?'סיימת ספר תהילים שלם':'סיימת ספר תהילים, בפעם ה־'+b)+'</h3><p>'+E(OR.say({plain:'שכל התפילות יתקבלו לטובה.',short:'ישר כוח.',warm:'שה׳ ימלא כל משאלות הלב לטובה ולברכה.',hasid:'שנזכה לישועות גדולות ולבשורות טובות.'}))+'</p>'+ui.a('psalms','לספר הבא','btn')+'</div>')}
+function book(){var b=P.get().b;OR.sheet('ברוך ה׳','<div class="ps-done">'+OR.art.pic(OR.isDark()?'harpnight':'harpblossom')+'<h3>'+(b===1?'סיימת ספר תהילים שלם':'סיימת ספר תהילים, בפעם ה־'+b)+'</h3><p>'+E(OR.say({plain:'שכל התפילות יתקבלו לטובה.',short:'יישר כוח.',warm:'שה׳ ימלא כל משאלות הלב לטובה ולברכה.',hasid:'שנזכה לישועות גדולות ולבשורות טובות.'}))+'</p>'+ui.a('psalms','לספר הבא','btn')+'</div>')}
 
 function page(o){
  return Promise.all([OR.pack('psalms'),notes()].concat(['people','links'].map(function(x){return OR.need(x).catch(function(){})}))).then(function(r){
@@ -163,7 +163,7 @@ function portion(p,t,sub,did,o){
   '<div class="ps-end"><div class="ps-two">'+ui.b('psall:'+(did||''),'סיימתי','btn')+'</div></div>'},after:function(){cur=p}},o||{})})
 }
 var cur=null;
-OR.act.psall=function(k){if(!cur)return;var whole=markPortion(cur);if(k)OR.did.set(k);OR.toast(OR.say({plain:'ישר כוח. שיתקבל ברחמים.',short:'ישר כוח.',warm:'תזכו למצוות. שיתקבל ברחמים וברצון.',hasid:'א ישר כוח. שתעלה התפילה לרצון.'}));OR.go('psalms');if(whole)setTimeout(book,300)};
+OR.act.psall=function(k){if(!cur)return;var whole=markPortion(cur);if(k)OR.did.set(k);OR.toast(OR.say({plain:'יישר כוח. שיתקבל ברחמים.',short:'יישר כוח.',warm:'תזכו למצוות. שיתקבל ברחמים וברצון.',hasid:'א יישר כוח. שתעלה התפילה לרצון.'}));OR.go('psalms');if(whole)setTimeout(book,300)};
 /* ---------- לפי הצורך ---------- */
 function topic(id){
  return notes().then(function(N){var T=N&&N.topic[id];if(!T)return {t:'תהילים',tab:'psalms',html:ui.top('תהילים')+ui.empty('הרשימה הזאת עוד לא כאן','',ui.a('psalms','לכל התהילים','btn'))};

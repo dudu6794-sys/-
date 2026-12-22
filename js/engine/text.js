@@ -226,7 +226,7 @@
     }
     text = text.replace(/\s*\[(?:אָמֵן|אמן)[.:]?\]/g, '').replace(/\[([^\]]*)\]/g, (m, x) => VOWEL.test(x) ? x : '');
     text = text.split('\n').map(l => runs(l, notes)).join('\n').replace(/\u27e8/g, '(').replace(/\u27e9/g, ')');
-    return tidy(text.replace(/(^|\s)(ו[\u05b0-\u05bc]+)\s+(?=[א-ת])/g, '$1$2').replace(/[,:]\s*([.:])/g, '$1').replace(/([.:])\s*[.:](?=\s|$)/g, '$1'));
+    return tidy(text.replace(/(^|\s)(ו[\u05b0-\u05bc]+)\s+(?=[א-ת])/g, '$1$2').replace(/,(?:\s*,)+/g, ',').replace(/[,:]\s*([.:])/g, '$1').replace(/([.:])\s*[.:](?=\s|$)/g, '$1'));
   }
 
   /* ---------- 5. Addresses ---------- */

@@ -2,12 +2,14 @@
 (function(){
 'use strict';
 var ui=OR.ui,A=OR.art,E=OR.esc,St=OR.store;
+/* ערבוב שבאמת מתחלף מיום ליום: הזרע נכנס לכל מזהה, ולא רק מזיז את כולם יחד */
+OR.shuffle=function(id,seed){var x=Math.imul(A.hash(id)^Math.imul(A.hash('d'+seed),2654435761),1597334677);x^=x>>>15;x=Math.imul(x,2246822519);return (x^x>>>13)>>>0};
 OR.fresh={
  seen:function(k){return St.get('seen.'+k,{})},
  mark:function(k,id){var s=Object.assign({},OR.fresh.seen(k));if(s[id])return;s[id]=1;St.set('seen.'+k,s)},
  /* הראשון שעוד לא נקרא, בסדר שמתחלף כל יום. כשהכול נקרא מתחילים מחדש */
  pick:function(k,list,n,seed){var s=OR.fresh.seen(k),l=list.filter(function(x){return !s[x.id]});if(!l.length&&list.length){St.set('seen.'+k,{});l=list}
-  return l.map(function(x){return [A.hash(x.id+seed),x]}).sort(function(a,b){return a[0]-b[0]}).slice(0,n||1).map(function(x){return x[1]})}
+  return l.map(function(x){return [OR.shuffle(x.id,seed),x]}).sort(function(a,b){return a[0]-b[0]}).slice(0,n||1).map(function(x){return x[1]})}
 };
 function mine(x){var me=OR.me(),f=OR.family(me.father);return (!x.who||x.who==='all'||x.who===me.g)&&(!x.c||x.c==='all'||[].concat(x.c).some(function(c){return f[c]||c===me.rite}))}
 OR.halHint=function(h){var x=h.b[0].trim();return x.length>88?x.slice(0,88).replace(/\s+\S*$/,'')+'…':x};
@@ -17,13 +19,15 @@ OR.prep.chizuk=function(a){var o={list:a,byId:{}};a.forEach(function(x){o.byId[x
 /* שורות למסך היום */
 OR.dailyBox=function(n,d){
  var H=OR.sets.halacha,S=OR.sets.stories,Q=OR.sets.qa,rows=[],eve=n.min>=17*60+30||n.min<4*60,h=H&&H.today(d.iso),kids=S&&OR.fresh.pick('bed',S.list.filter(function(s){return s.kids&&(!OR.sets.bedtime||OR.sets.bedtime.byId[s.id])}).map(function(s){return {id:s.id,s:s}}).filter(function(x){return !OR.store.get('read',{})[x.id]}),1,d.iso)[0];
- if(eve&&kids)rows.push(ui.row({to:'story/'+kids.id+'/bed',icon:ui.pi('bed',46),over:'סיפור לפני השינה',t:kids.s.t,s:(kids.s.mins||1)+' דק׳ · לקרוא לילדים'}));
+ if(eve&&kids)rows.push(ui.row({to:'story/'+kids.id+'/bed',icon:ui.pi('bed',46),over:'סיפור לפני השינה',t:kids.s.t,s:(kids.s.mins||1)+' דק׳ · '+(OR.me().life==='single'?'סיפור קצר לסוף היום':'לקרוא לילדים')}));
  if(h)rows.push(ui.row({to:'halacha/'+h.id,icon:ui.pi('greenbook',46),over:'הלכה ליום הזה',t:h.t,s:OR.halHint(h)}));
  var hs=OR.studyToday?OR.studyToday(d):'';if(hs)rows.push(hs);
  if(Q){var q=OR.fresh.pick('qa',Q.list.filter(mine),1,d.iso)[0];if(q)rows.push(ui.row({to:'q/'+q.id,icon:ui.pi('search',46),over:'שאלה אחת',t:q.q,s:q.topic}))}
- if(!eve&&kids)rows.push(ui.row({to:'stories/kids',icon:ui.pi('bed',46),over:'לילדים',t:'סיפורים לפני השינה',s:'קצרים, עם שאלה לסוף'}));
- rows.push(ui.row({to:'hard',icon:ui.pi('heart',46),t:'כשקשה לי',s:'מילה טובה, פרק תהילים וסיפור אחד'}));
- return rows.length?ui.sec('חדש להיום',ui.rows(rows)):''
+ if(!eve&&kids&&OR.me().life!=='single')rows.push(ui.row({to:'stories/kids',icon:ui.pi('bed',46),over:'לילדים',t:'סיפורים לפני השינה',s:'קצרים, עם שאלה לסוף'}));
+ /* שלושה דברים חדשים ליום, לא יותר. ״כשקשה לי״ עבר לסוף מסך היום */
+ var th=OR.dailyThread&&OR.dailyThread(d);if(th)rows.splice(2,0,ui.row({to:th.to,icon:ui.pi('scroll',46),over:'למשוך בחוט',t:th.t,s:th.s}));
+ rows=rows.slice(0,3);
+ return rows.length?ui.sec('ללמוד היום',ui.rows(rows),{more:['learn','עוד לימוד']}):''
 };
 OR.screen('halacha',function(a){return Promise.all([OR.need('halacha'),OR.need('people').catch(function(){}),OR.need('communities')]).then(function(r){
  var H=r[0],h=H.byId[a[0]]||H.today(OR.clock().focusIso);if(!h)return {t:'',html:ui.top('')+ui.empty('אין הלכה','')};

@@ -78,7 +78,7 @@ function gate(S,g,sub,family){
 
 /* ---------- למסך החיפוש ---------- */
 var VAL={א:1,ב:2,ג:3,ד:4,ה:5,ו:6,ז:7,ח:8,ט:9,י:10,כ:20,ל:30,מ:40,נ:50,ס:60,ע:70,פ:80,צ:90,ק:100,ר:200,ש:300,ת:400};
-function num(s){s=String(s).replace(/[׳״'"]/g,'');if(/^\d+$/.test(s))return +s;if(!/^[א-ת]{1,4}$/.test(s))return 0;var n=0,i;for(i=0;i<s.length;i++)n+=VAL[s.charAt(i)]||0;return n}
+function num(s){s=String(s).replace(/[׳״'"]/g,'');if(/^\d+$/.test(s))return +s;if(!/^[א-ת]{1,4}$/.test(s))return 0;var n=0,i;for(i=0;i<s.length;i++)n+=VAL[s.charAt(i)]||0;/* רק מספר שכתוב כמו מספר: ״קא״ כן, ״סאלי״ לא */return OR.gem(n,true)===s?n:0}
 function nk(s){return OR.norm?OR.norm(s):String(s)}
 OR.bookName=function(id){var S=OR.sets.shelf,b=S&&S.byId[id];return b?b.t:''};
 /* "בראשית יב", "ברכות ב", "תהילים כג", או שם של ספר. מחזיר [{path,t,s}] */
@@ -91,12 +91,12 @@ OR.findBooks=function(q,n){
   if(w.length>1&&/^(דף|פרק|סימן|מזמור)$/.test(w[w.length-2])){c=num(x);if(c)w.splice(-2)}else if(c=num(x))w.pop();
   name=w.join(' ')}
  var k=nk(name),out=[];if(!k)return [];
- S.books.forEach(function(b){if(!b._k)b._k=nk(b.t);var s=b._k===k?100:b._k.indexOf(k)===0?60:b._k.indexOf(' '+k)>=0?30:0;if(!s)return;
+ S.books.forEach(function(b){if(!b._k)b._k=nk(b.t);var s=b._k===k?100:b._k.indexOf(k)===0?60:b._k.indexOf(' '+k)>=0?30:0;if(!b._s)b._s=nk((S.series[b.series]||{}).n||'');if(k.length>3&&b._s===k&&s<90)s=90;if(!s)return;
   if(b.base)s-=25;if(b.series==='tanakh'||b.series==='bavli')s+=8;else if(b.series==='mishnah')s+=4;else if(b.series==='yerushalmi_talmud'||b.series==='tosefta')s-=6;out.push([s-b._k.length/50,b])});
  out.sort(function(a,b){return b[0]-a[0]});
  var gs=c?[]:GATES.filter(function(g){var x=nk(g.t);return x===k||x.indexOf(k)===0||x.indexOf(' '+k)>=0||x.indexOf('ו'+k)>=0}).map(function(g){return {path:'pardes/'+g.id,t:g.t,s:'שער בפרדס'}});
  return gs.concat(out.slice(0,(n||8)-gs.length).map(function(o){var b=o[1],h=S.heads(b.id),i=0,g=OR.pd.gateOf(S,b),t=b.t;
   if(c){if(b.series==='bavli'||b.series==='zohar'){i=h.indexOf('דף '+OR.pardes.gem(c)+' ע״'+(side?'ב':'א'))+1}else if(c<=h.length&&/^(פרק|סימן|מזמור|פרשה) /.test(h[c-1]||'')||b.series==='tanakh'&&c<=h.length)i=c}
   if(i)t=b.t+' · '+(OR.gloss?OR.gloss.expand(h[i-1],'label'):h[i-1]);
-  return {path:'book/'+b.id+(i?'/'+i:''),t:(b.series==='mishnah'?'משנה ':b.series==='yerushalmi_talmud'?'ירושלמי ':'')+t,s:g?g.t:''}}))};
+  return {path:'book/'+b.id+(i?'/'+i:''),t:(b.series==='mishnah'?'משנה ':b.series==='yerushalmi_talmud'?'ירושלמי ':b._s===k&&b._k.indexOf(k)<0?(S.series[b.series]||{}).n+' · ':'')+t,s:g?g.t:''}}))};
 })();

@@ -110,7 +110,8 @@ function facts(p,b,N){
   if(old){var f=rel(/^אבי[וה]$/),m=rel(/^אמ[וה]$/);if(f)a.push({k:p.g==='f'?'אביה':'אביו',v:q(f),to:'person/'+f[1]});if(m)a.push({k:p.g==='f'?'אמה':'אמו',v:q(m),to:'person/'+m[1]});if(p.life)a.push({k:'שנות חייו'.replace('חייו',p.g==='f'?'חייה':'חייו'),v:p.life+' שנה'})}
   if(t)a.push({k:p.g==='f'?'רבה':'רבו',v:q(t),to:'person/'+t[1]});if(s)a.push({k:p.g==='f'?'תלמידה':'תלמידו',v:q(s),to:'person/'+s[1]});
   if(w)a.push({k:'הספר',v:w[0],to:w[1]&&!gone(w[1])?w[1]:''})}
- if(p.h&&!has(/הילולא|פטיר|נפטר/))a.push({k:p.h.sure===false?'הילולא, לפי המסורת':'הילולא',v:OR.gem(p.h.d)+' ב'+p.h.m,to:'calendar/h/'+p.id});
+ var hf=p.h&&a.filter(function(x){return /הילול|פטיר|נפטר|יארצייט/.test(x.k)})[0];if(hf&&!hf.to)hf.to='calendar/h/'+p.id;
+ if(p.h&&!hf)a.push({k:p.h.sure===false?'הילולא, לפי המסורת':'הילולא',v:OR.gem(p.h.d)+' ב'+p.h.m,to:'calendar/h/'+p.id});
  var n=old&&N&&N.count&&N.count(p.id);if(n&&!has(/נזכר/))a.push({k:old?'בתנ״ך':'בתלמוד',v:n===1?'נזכר'+(p.g==='f'?'ת':'')+' פעם אחת':n===2?'פעמיים':n+' פעמים',to:'mentions/'+p.id});
  if(p.symWhy&&SYM[p.sym])a.push({k:'הסמל',v:'למה '+SYM[p.sym]+'?',act:'whysym:'+p.id});
  return a.length?'<div class="fct">'+a.map(function(x){var h='<small>'+E(x.k)+'</small><b>'+E(x.v)+'</b>';return x.to?ui.a(x.to,h):x.act?ui.b(x.act,h):'<div>'+h+'</div>'}).join('')+'</div>':''}

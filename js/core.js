@@ -75,7 +75,7 @@ OR.theme=function(tmp){
  r.dataset.theme=dark?'dark':'light';r.dataset.g=me.g;r.dataset.look=L.key;r.dataset.script=L.script||'';
  setVars({band:'url("'+new URL(OR.url('img/band/'+L.key+(me.g==='f'?'-f':'')+'.webp'),D.baseURI).href+'")'});
  var tc=$('meta[name=theme-color]');if(tc)tc.content=dark?OR.palette(me.father,true).bg:L.c1;
- var fs=OR.store.get('font',24);setVars({fs:fs+'px'});r.dataset.face=OR.store.get('face','frank')
+ var fs=OR.store.get('font',24);setVars({fs:fs+'px'});r.dataset.big=fs>=34?'2':fs>=29?'1':'0';r.dataset.face=OR.store.get('face','frank')
 };
 
 /* ---------- שעון ---------- */
@@ -140,6 +140,7 @@ function render(back){
  if(OR.isResting&&OR.engine&&OR.isResting()&&screens.rest){fn=screens.rest;a=[]}
  else if(!OR.me().done&&!/^(group|privacy|welcome)$/.test(name)&&screens.welcome){fn=screens.welcome;a=[]}
  if(!fn){fn=screens.lost;a=[path]}
+ if(TABS.some(function(t){return t[0]===path}))OR.trail.clear();else if(back)OR.trail.trim(path);
  cur={path:path,key:st,tab:cur.tab,busy:true};
  var root=$('#app'),t=setTimeout(function(){if(my===seq){root.innerHTML=ui.wait();W.scrollTo(0,0)}},180);
  Promise.resolve().then(function(){return fn(a,{back:back})}).then(function(s){
@@ -161,6 +162,10 @@ OR.back=function(){if($('#sheet').open){OR.closeSheet();return true}if(OR.setupB
 /* ---------- החוט: מאיפה באתי ---------- */
 var trail=[];try{trail=JSON.parse(sessionStorage.getItem('or3.trail')||'[]')}catch(e){}
 OR.trail={add:function(p,t,k){var i=trail.findIndex(function(x){return x.p===p});if(i>=0)trail.length=i+1;else trail.push({p:p,t:t,k:k});if(trail.length>24)trail.shift();try{sessionStorage.setItem('or3.trail',JSON.stringify(trail))}catch(e){}},
+ /* בחזרה אחורה: מה שנפתח אחרי הדף הזה כבר אינו ״מאיפה באתי״ */
+ trim:function(p){var i=trail.findIndex(function(x){return x.p===p});if(i>=0)trail.length=i+1},
+ /* מסך ראשי הוא התחלה חדשה */
+ clear:function(){trail.length=0;try{sessionStorage.removeItem('or3.trail')}catch(e){}},
  can:function(){return trail.length>1},list:function(){return trail.slice()},
  html:function(){var l=trail.filter(function(x){return x.k==='text'&&x.p!==OR.path()}).slice(-3);return l.length?'<nav class="trail" aria-label="מאיפה באתי">'+l.map(function(x){return ui.a(x.p,esc(x.t))}).join('<i></i>')+'</nav>':''}};
 
@@ -170,7 +175,7 @@ D.addEventListener('click',function(ev){
  var e=ev.target.closest('[data-do]');if(!e)return;var d=e.dataset.do,i=d.indexOf(':'),n=i<0?d:d.slice(0,i),v=i<0?'':d.slice(i+1);
  if(acts[n]){ev.preventDefault();acts[n](v,e,ev)}
 });
-acts.back=function(){OR.back()};acts.again=function(){render()};acts.go=function(v){OR.closeSheet();OR.go(v)};
+acts.back=function(){OR.back()};acts.again=function(){render()};acts.go=function(v){OR.closeSheet();$('#toast').className='';OR.go(v)};
 acts.sheet=function(){OR.closeSheet()};
 $('#sheet').addEventListener('click',function(e){if(e.target===this)OR.closeSheet();else if(e.target.closest('a[href^="#"]'))OR.closeSheet()});
 $('#sheet').addEventListener('cancel',function(e){e.preventDefault();OR.closeSheet()});
@@ -186,7 +191,8 @@ OR.whats=function(t){return 'https://wa.me/?text='+encodeURIComponent(t)};
 var lock=null;OR.awake=function(on){try{if(on&&navigator.wakeLock&&!lock)navigator.wakeLock.request('screen').then(function(l){lock=l;l.addEventListener('release',function(){lock=null})}).catch(function(){});else if(!on&&lock){lock.release();lock=null}}catch(e){}};
 
 /* ---------- מה כבר נעשה היום ---------- */
-OR.did={key:function(){return 'did.'+OR.clock().focusIso},has:function(k){return !!(OR.store.get(this.key(),{})[k])},set:function(k,v){var d=Object.assign({},OR.store.get(this.key(),{}));if(v===false)delete d[k];else d[k]=v||1;OR.store.set(this.key(),d)}};
+/* היום של האדם: מהקימה עד השינה. השקיעה לא מוחקת סימונים, וערבית של הלילה לא נראית מחר כאילו כבר נאמרה */
+OR.did={iso:function(){var n=OR.clock();return n.min<Math.min(n.z.alot,210)?OR.engine.add(n.iso,-1):n.iso},key:function(){return 'did.'+OR.did.iso()},has:function(k){return !!(OR.store.get(this.key(),{})[k])},set:function(k,v){var d=Object.assign({},OR.store.get(this.key(),{}));if(v===false)delete d[k];else d[k]=v||1;OR.store.set(this.key(),d)}};
 
 OR.start=function(){try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!(OR.native&&OR.native.kind)&&!OR.bundle)navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}try{var gm=location.pathname.match(/\/g\/([\w]{16})(?:\/(\d+))?\/?$/);if(gm)location.replace(location.pathname.replace(/g\/.*$/,'')+'#group/'+gm[1]+(gm[2]?'/'+gm[2]:'')+'/read')}catch(e){}
  OR.theme();nav();render(!!(history.state&&history.state.k));

@@ -804,7 +804,7 @@ const TROUBLE = {
   slow: () => 'הרבה פעולות ברגע אחד. ממשיכים בעוד רגע.',
   busy: () => 'הרבה קוראים יחד ברגע הזה. אפשר לנסות שוב.',
   offline: () => 'אין עכשיו חיבור לרשת. אפשר להמשיך לקרוא, ולנסות שוב בעוד רגע.',
-  noserver: () => 'הקישור יעבוד כשהאתר יעלה לאוויר. בינתיים אפשר לפתוח חלוקה במכשיר הזה.',
+  noserver: () => 'הקישור יעבוד כשהקריאה המשותפת תיפתח. בינתיים אפשר לפתוח חלוקה במכשיר הזה.',
   resting: () => 'בשבת ובחג החלוקה נחה. ממשיכים אחרי צאת השבת או החג.',
   origin: () => 'את החלוקה פותחים מתוך הסידור.',
   update: () => 'כדי לפתוח את החלוקה הזאת צריך לעדכן את הסידור.'
@@ -1268,7 +1268,7 @@ function make(env) {
       const p = at0(g, slot);
       if (!p) return '';
       if (p.name) out.push('שלום ' + p.name + ',');
-      out.push('זה החלק שלך ב' + (g.title ? 'קריאה המשותפת, ' + g.title : g.heading) + ':', '*' + p.title + '*', about(p.minutes) + '.', '', 'בסוף לוחצים ״קראתי״, וכולם רואים.', 'אפשר לעצור באמצע ולהמשיך אחר כך מאותו מקום.');
+      out.push('זה החלק שלך ב' + (g.title ? 'קריאה המשותפת, ' + g.title : g.heading) + ':', '*' + p.title + '*', about(p.minutes) + '.', '', (url?'בסוף לוחצים ״קראתי״, וכולם רואים.':'בסוף כותבים כאן שקראתם.'), 'אפשר לעצור באמצע ולהמשיך אחר כך מאותו מקום.');
     } else if (g.complete) {
       out.push('*' + g.heading + '*', 'ברוך ה׳, סיימנו!', '', doneText(g), tone({ plain: 'תודה לכל מי שקרא.', short: 'תודה לכולם.', warm: 'תזכו למצוות, כל אחד ואחת מכם.', hasid: 'שנזכה לבשר בשורות טובות.' }));
     } else {
@@ -1276,7 +1276,9 @@ function make(env) {
       if (g.title && g.dedication) out.push(g.dedication);
       out.push(...intro(g), '');
       if (g.mode === 'fixed') out.push(...g.parts.filter(p => p.state !== 'done' && !p.after).map(p => (p.name ? p.name : 'חלק ' + num(p.slot)) + ' · ' + p.title), '');
-      out.push(...(g.mode === 'fixed' || g.split === 'week' || g.split === 'month' ? ['פותחים את הקישור, בוחרים את החלק וקוראים.'] : ['פותחים את הקישור ומקבלים ' + (K.one === 'פרק' ? 'פרק.' : 'חלק.')]), 'בסוף לוחצים ״קראתי״, וכולם רואים.');
+      // no link in the message: say who reads what, and that is all
+      if (!url) out.push(g.mode === 'fixed' ? 'כל אחד בוחר חלק, כותב כאן שלקח אותו, וקורא.' : 'כל אחד כותב כאן מה הוא קורא.');
+      else out.push(...(g.mode === 'fixed' || g.split === 'week' || g.split === 'month' ? ['פותחים את הקישור, בוחרים את החלק וקוראים.'] : ['פותחים את הקישור ומקבלים ' + (K.one === 'פרק' ? 'פרק.' : 'חלק.')]), 'בסוף לוחצים ״קראתי״, וכולם רואים.');
       if (g.type === 'psalms' && g.split === 'unit' && g.mode==='open') out.push('ממהרים? אפשר להחליף לפרק קצר.');
       if (g.done || g.books) out.push('', progress(g));
       if (g.until) out.push('מסיימים עד ' + dateText(g.until) + '.');

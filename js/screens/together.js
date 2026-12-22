@@ -30,23 +30,25 @@ function mineRows(){
 }
 function allRow(){
  var g=Gr.state(Gr.ALL);
- return ui.row({to:online()?'group/'+Gr.ALL:'psalms',icon:ui.pi('crownharp',50),t:'תהילים של כל ישראל',s:online()?(g?(g.books?(g.books===1?'ספר אחד הושלם':g.books+' ספרים הושלמו')+' · ':'')+'נקראו '+g.done+' מתוך 150':'כולם קוראים ספר אחד, פרק אחרי פרק. אפשר להצטרף גם לבד'):'ייפתח כשהאתר יעלה לאוויר. בינתיים קוראים כאן לבד'})
+ return ui.row({to:online()?'group/'+Gr.ALL:'psalms',icon:ui.pi('crownharp',50),t:'תהילים של כל ישראל',s:online()?(g?(g.books?(g.books===1?'ספר אחד הושלם':g.books+' ספרים הושלמו')+' · ':'')+'נקראו '+g.done+' מתוך 150':'כולם קוראים ספר אחד, פרק אחרי פרק. אפשר להצטרף גם לבד'):'ייפתח בקרוב. בינתיים קוראים כאן לבד'})
 }
 function form(){
+ /* בלי שרת אין קישור משותף, ומציעים רק מה שעובד: לבד, או חלוקה שנשלחת בהודעה */
+ if(!online()&&T.mode==='link')T.mode='fixed';
  var mine=mineRows(),fx=T.mode==='fixed',ms=T.type==='mishna';
  return ui.top('קוראים יחד')+'<div class="ph g-ph">'+OR.art.pic('readers',{eager:1})+'</div>'+ui.band()+
  '<div class="in">'+ui.rows([allRow()].concat(mine))+'</div>'+
  ui.sec('מה קוראים?','<div class="chips">'+TYPES.map(function(x){return ui.chip({act:'tgt:'+x[0],t:x[1],on:T.type===x[0]})}).join('')+'</div>'+
   (T.list&&T.type==='psalms'?'<p class="g-note">'+E(T.topic)+': '+T.list.length+' פרקים. '+ui.b('tgall','כל הספר','more')+'</p>':'')+
   (ms?'<div class="tg-f"><label>לפי אותיות השם<input type="text" data-k="letters" maxlength="30" autocomplete="off" placeholder="למשל אברהם" value="'+E(T.letters)+'"></label><label>או מסכת שלמה<select data-k="book">'+Gr.core.mishna().map(function(m){return '<option value="'+m.b+'"'+(m.b===T.book?' selected':'')+'>'+E(m.name)+'</option>'}).join('')+'</select></label></div><p class="g-note">לפי השם: פרק לכל אות, ובסוף המשניות של אותיות נשמה.</p>':''))+
- ui.sec('לכבוד מי?','<div class="chips">'+FOR.map(function(x){return ui.chip({act:'tgp:'+x[0],t:x[1],on:T.purpose===x[0]})}).join('')+'</div>'+
+ ui.sec('למי מקדישים?','<div class="chips">'+FOR.map(function(x){return ui.chip({act:'tgp:'+x[0],t:x[1],on:T.purpose===x[0]})}).join('')+'</div>'+
   (T.purpose?'<div class="tg-f"><input type="text" data-k="name" maxlength="60" autocomplete="off" aria-label="השם" placeholder="'+(T.purpose==='thanks'?'על מה מודים':T.purpose==='honor'?'לכבוד מי':'השם, ושם האם או האב')+'" value="'+E(T.name)+'"></div>':''))+
- ui.sec('איך קוראים?',ui.seg('tgm',[['self','לבד'],['link','קישור אחד לכולם'],['fixed','חלוקה לקוראים']],T.mode)+
-  '<p class="g-note">'+(T.mode==='self'?'הקריאה נשמרת במכשיר הזה, עד שמסיימים.':T.mode==='link'?'כל אחד מקבל ישר חלק פנוי.'+(T.type==='psalms'&&!T.list?' בתום 150 הפרקים ממשיכים לספר הבא באותו קישור.':'')+'':'כל קורא מקבל חלק משלו וקישור משלו. אפשר להוסיף קורא גם באמצע.')+'</p>'+
+ ui.sec('איך קוראים?',ui.seg('tgm',[['self','לבד']].concat(online()?[['link','קישור אחד לכולם']]:[],[['fixed','חלוקה לקוראים']]),T.mode)+
+  '<p class="g-note">'+(T.mode==='self'?'הקריאה נשמרת במכשיר הזה, עד שמסיימים.':T.mode==='link'?'כל אחד מקבל ישר חלק פנוי.'+(T.type==='psalms'&&!T.list?' בתום 150 הפרקים ממשיכים לספר הבא באותו קישור.':'')+'':online()?'כל קורא מקבל חלק משלו וקישור משלו. אפשר להוסיף קורא גם באמצע.':'שולחים הודעה אחת, ובה כתוב לכל קורא איזה חלק הוא קורא.')+'</p>'+
   (fx?'<div class="tg-n">'+ui.b('tgn:-1',OR.i('minus',22),'ib','פחות')+'<output aria-live="polite">'+T.n+'</output>'+ui.b('tgn:1',OR.i('plus',22),'ib','יותר')+'<span>קוראים</span></div><div class="chips">'+[7,8,9,10,20,30].filter(function(n){return n<=(T.max||150)}).map(function(n){return ui.chip({act:'tgq:'+n,t:String(n),on:T.n===n})}).join('')+'</div>':'')+
   '<p class="tg-pv" role="status"></p>')+
  '<div class="in tg-go">'+ui.b('tgo',T.mode==='self'?'להתחיל לקרוא':'לפתוח את הקריאה','btn')+
- (!online()&&T.mode!=='self'?'<p class="g-note">הקישור יעבוד לכולם כשהאתר יעלה לאוויר. עד אז החלוקה נשלחת כהודעה מלאה, והסימון נשמר במכשיר הזה.</p>':'')+'</div>'
+ (!online()&&T.mode!=='self'?'<p class="g-note">הסימון של מי שקרא נשמר בינתיים רק במכשיר הזה.</p>':'')+'</div>'
 }
 function pv(){
  var el=troot&&OR.$('.tg-pv',troot);if(!el)return;var o=opts(),k=JSON.stringify(o);
@@ -66,7 +68,7 @@ OR.act.tgo=function(_v,e){
 };
 OR.screen('together',function(a){
  if(a[0]&&TYPES.some(function(x){return x[0]===a[0]}))T.type=a[0];T.list=null;
- var pre=a[1]&&T.type==='psalms'?OR.need('psalmnotes').then(function(N){var t=N.topic&&N.topic[a[1]];if(t){T.list=t.list.map(function(x){return x.n});T.topic=t.t}},function(){}):Promise.resolve();
+ var pre=a[1]&&T.type==='psalms'?OR.need('psalmnotes').then(function(N){var t=N.topic&&N.topic[a[1]];if(t){T.list=t.list.map(function(x){return x.n});T.topic=t.t;T.purpose={refua:'refua',zivug:'shiduch',leida:'birth',neshama:'ilui',hodaya:'thanks'}[a[1]]||''}},function(){}):Promise.resolve();
  if(online()&&!Gr.state(Gr.ALL)&&!OR.isResting())Gr.everyone().then(function(){if(troot)redo()},function(){});
  return pre.then(function(){return {t:'קוראים יחד',tab:'psalms',trail:false,html:form(),after:function(r){troot=r;pv();
   r.oninput=function(ev){var k=ev.target.dataset&&ev.target.dataset.k;if(!k)return;T[k]=ev.target.value;if(k!=='name')pv()}},leave:function(){troot=null}}})
@@ -95,12 +97,12 @@ function board(g){
  else if(my)act='<span class="k">'+(my.state==='stopped'?'עצרת באמצע':'אצלך עכשיו')+'</span><h2>'+E(my.title)+'</h2><div class="ps-two">'+ui.b('gread','להמשיך לקרוא','btn g-big')+'</div>';
  else if(want&&want.state==='free')act='<span class="k">'+(want.name?'שלום '+E(want.name):'החלק שלך')+'</span><h2>'+E(want.title)+'</h2><p class="u">'+about(want.minutes)+'</p><div class="ps-two">'+ui.b('gtake:'+want.slot,'להתחיל לקרוא','btn g-big')+'</div>';
  else if(g.mode==='fixed')act='<h2>בוחרים חלק</h2><p class="u">נוגעים בחלק פנוי ברשימה, וקוראים.</p>'+(g.free?'':'<p class="u">כל החלקים כבר אצל קוראים. '+ui.b('gadd','יש עוד קורא','more')+'</p>');
- else act='<h2>'+(g.free?OR.T('רוצה לקרוא '+o+'?','רוצה לקרוא '+o+'?'):'כל מה שנשאר נמצא בקריאה')+'</h2><p class="u">'+(g.free?(o==='פרק'&&g.type==='psalms'?'פרק לוקח דקה או שתיים.':'כל '+o+' קצר.'):'בעוד כמה דקות אולי יתפנה '+o+'.')+'</p><div class="ps-two">'+(g.free?ui.b('gget','לקבל '+o,'btn g-big'):'')+'</div>'+(g.myRead?'<p class="u">קראת כאן '+g.myRead+'. ישר כוח.</p>':'');
+ else act='<h2>'+(g.free?OR.T('רוצה לקרוא '+o+'?','רוצה לקרוא '+o+'?'):'כל מה שנשאר נמצא בקריאה')+'</h2><p class="u">'+(g.free?(o==='פרק'&&g.type==='psalms'?'פרק לוקח דקה או שתיים.':'כל '+o+' קצר.'):'בעוד כמה דקות אולי יתפנה '+o+'.')+'</p><div class="ps-two">'+(g.free?ui.b('gget','לקבל '+o,'btn g-big'):'')+'</div>'+(g.myRead?'<p class="u">קראת כאן '+g.myRead+'. יישר כוח.</p>':'');
  var list=harpy(g)?OR.harp({label:'מצב הקריאה',state:function(n){var p=g.parts[n-1];return p.state==='done'?'on'+(V.lit&&V.lit[n]?' lit':''):p.mine?'me':p.state!=='free'?'rd':''}})+'<p class="g-note">זהב: נקרא. מהבהב: מישהו קורא עכשיו. נוגעים במיתר כדי לבחור פרק.</p>':ui.rows(g.parts.map(function(p){return partRow(g,p)}));
  return bar(g)+hero(g)+prog(g)+'<section class="now g-now">'+act+'</section>'+
  ui.sec(harpy(g)?'כל הספר':'מי קורא מה',list,{end:g.mode==='fixed'&&!g.complete&&!g.closed?ui.b('gadd','יש עוד קורא','more'):''})+
  (g.type==='house'?'<p class="g-note in">את הפתיחה ואת הבקשה שבסוף אומרים כולם יחד. קדיש רק במניין.</p>':'')+
- (g.local&&g.mode!=='open'||g.local&&!online()&&g.total>1?'<p class="g-note in">הקריאה הזאת שמורה במכשיר הזה. כשהאתר יעלה לאוויר, קישור אחד יסנכרן את כולם.</p>':'')+
+ (g.local&&g.mode!=='open'||g.local&&!online()&&g.total>1?'<p class="g-note in">הקריאה הזאת שמורה במכשיר הזה. כשהקריאה המשותפת תיפתח, קישור אחד יסנכרן את כולם.</p>':'')+
  '<div class="in tg-go">'+ui.b('gshare',OR.i('chat',18)+(g.local?'לשלוח את החלוקה':'להזמין עוד קוראים'),'btn lite')+'</div>'+invite()
 }
 function invite(){return OR.me().done?'':'<a class="g-inv" href="#home">'+ui.pi('siddur',54)+'<span><b>סידור אור יומי</b><small>תפילות, תהילים וכל ספרי הקודש, לפי המנהג של הבית. חינם, בלי פרסומות.</small></span>'+OR.i('next',16,'go')+'</a>'}
@@ -160,7 +162,7 @@ function paint(g){
 function now(){return Gr.state(V.code)}
 function run(p,then){return p.then(function(g){if(then)then(g);paint(now());return g},function(e){say(e);paint(now())})}
 function fest(g){
- OR.sheet('ברוך ה׳','<div class="ps-done">'+OR.art.pic(OR.isDark()?'harpnight':PIC[g.type]||'harpblossom')+'<h3>'+(harpy(g)?(g.books>1?'הושלם ספר התהילים, בפעם ה־'+g.books:'הושלם ספר תהילים שלם'):'כל הקריאה הושלמה')+'</h3>'+(g.dedication?'<p class="g-ded">'+E(g.dedication)+'</p>':'')+'<p>'+E(OR.say({plain:'שכל התפילות יתקבלו ברחמים וברצון.',short:'ישר כוח לכולם.',warm:'שה׳ ימלא את כל משאלות הלב לטובה ולברכה.',hasid:'שנזכה לישועות ולבשורות טובות.'}))+(g.readers>1?' קראו יחד '+g.readers+' קוראים.':'')+'</p><div class="ps-two">'+(g.local?'':wa(Gr.shareText(g.code)))+(g.closed?'':ui.b('gnext','סבב נוסף','btn lite'))+'</div></div>')
+ OR.sheet('ברוך ה׳','<div class="ps-done">'+OR.art.pic(OR.isDark()?'harpnight':PIC[g.type]||'harpblossom')+'<h3>'+(harpy(g)?(g.books>1?'הושלם ספר התהילים, בפעם ה־'+g.books:'הושלם ספר תהילים שלם'):'כל הקריאה הושלמה')+'</h3>'+(g.dedication?'<p class="g-ded">'+E(g.dedication)+'</p>':'')+'<p>'+E(OR.say({plain:'שכל התפילות יתקבלו ברחמים וברצון.',short:'יישר כוח לכולם.',warm:'שה׳ ימלא את כל משאלות הלב לטובה ולברכה.',hasid:'שנזכה לישועות ולבשורות טובות.'}))+(g.readers>1?' קראו יחד '+g.readers+' קוראים.':'')+'</p><div class="ps-two">'+(g.local?'':wa(Gr.shareText(g.code)))+(g.closed?'':ui.b('gnext','סבב נוסף','btn lite'))+'</div></div>')
 }
 OR.act.gagain=function(){location.reload()};OR.act.gget=function(){V.paused=false;var g=now();V.board=false;run(Gr.draw(V.code,harpy(g)?'random':'next'))};
 OR.act.gtake=function(v){OR.closeSheet();V.board=false;run(Gr.claim(V.code,+v))};
@@ -210,7 +212,7 @@ document.addEventListener('submit',function(e){
 OR.act.gshare=function(){
  var g=now();if(!g)return;var t=Gr.shareText(g.code);
  OR.sheet(g.complete?'לבשר לכולם':'להזמין לקרוא','<pre class="g-msg">'+E(t)+'</pre><div class="g-col">'+wa(t)+ui.b('gcp','להעתיק את ההודעה','btn lite')+'</div>'+
- (g.local?'<p class="g-note">'+(online()?'זו קריאה של המכשיר הזה. כדי שכולם יסמנו יחד, פותחים קריאה עם קישור.':'הקישור יעבוד לכולם כשהאתר יעלה לאוויר. בינתיים ההודעה כוללת את כל החלוקה, והסימון נשמר במכשיר הזה.')+'</p>':'<p class="g-note">מי שמקבל את ההודעה פותח, קורא ולוחץ ״קראתי״. בלי הרשמה.</p>'))
+ (g.local?'<p class="g-note">'+(online()?'זו קריאה של המכשיר הזה. כדי שכולם יסמנו יחד, פותחים קריאה עם קישור.':'ההודעה כוללת את כל החלוקה. הסימון של מי שקרא נשמר בינתיים רק במכשיר הזה.')+'</p>':'<p class="g-note">מי שמקבל את ההודעה פותח, קורא ולוחץ ״קראתי״. בלי הרשמה.</p>'))
 };
 OR.act.gcp=function(){OR.copy(Gr.shareText(V.code))};
 /* ניהול */

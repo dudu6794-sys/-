@@ -3,7 +3,9 @@
    מהעמוד לטלפון: הודעה אחת {op,id?,...}. תשובה חוזרת דרך OR.native.reply(id,value).
      share {text} · save {name,text} > true|false · awake {on} · look {top,bottom,topLight,bottomLight}
      state > 'on'|'off'|'ask' · ask > אותו דבר · set {items,quiet,until} > כמה תזכורות נקבעו
-   מהטלפון לעמוד: OR.native.back() לחצן החזרה, OR.native.open(path) קישור, תזכורת או קיצור. */
+     pin {days,quiet,until} > כמה שלבים התקבלו · marks > [{id,at}] מה שסומן בכפתור של ההתראה
+   מהטלפון לעמוד: OR.native.back() לחצן החזרה, OR.native.open(path) קישור, תזכורת או קיצור,
+     OR.native.marked() משהו סומן בהתראה או שהסידור חזר לחזית. */
 (function(){
 'use strict';
 var W=window,D=document,A=W.OrAndroid,I=W.webkit&&W.webkit.messageHandlers&&W.webkit.messageHandlers.orYomi;
@@ -36,13 +38,18 @@ N.awake=function(on){if(kind)send('awake',{on:!!on});else if(webAwake)webAwake(o
    items: [{id,at,until?,title,body,path}] הרשימה המלאה, מחליפה את הקודמת. at ו־until באלפיות שנייה.
    quiet: [[מ,עד],...] שבתות וימים טובים. מי שלא מוסר, הרשימה מחושבת כאן מהלוח.
    until: עד מתי רשימת השבתות שלמה. תזכורת שאחרי הזמן הזה לא נקבעת, כי אי אפשר לדעת שהיא ביום חול. */
-function clean(p,now){
- p=Array.isArray(p)?{items:p}:p||{};
- var quiet=(p.quiet||N.notify.quiet()).map(function(q){return [Math.floor(+q[0]),Math.ceil(+q[1])]}),good=quiet.length&&quiet.every(function(q){return q[0]<q[1]}),seen={};
+function line(s,n){return String(s==null?'':s).replace(/\s+/g,' ').trim().slice(0,n)}
+/* שעות המנוחה, מסודרות. בלי רשימה תקינה לא נקבע שום דבר */
+function rests(p,now){
+ var quiet=(p.quiet||N.notify.quiet()).map(function(q){return [Math.floor(+q[0]),Math.ceil(+q[1])]}),good=quiet.length&&quiet.every(function(q){return q[0]<q[1]});
  if(!good)quiet=[];
  quiet.sort(function(a,b){return a[0]-b[0]});
- var end=quiet.reduce(function(m,q){return Math.max(m,q[1])},0),until=Math.min(p.until?+p.until:end,now+40*DAY);
- var line=function(s,n){return String(s==null?'':s).replace(/\s+/g,' ').trim().slice(0,n)};
+ var end=quiet.reduce(function(m,q){return Math.max(m,q[1])},0);
+ return {quiet:quiet,until:Math.min(p.until?+p.until:end,now+40*DAY)}
+}
+function clean(p,now){
+ p=Array.isArray(p)?{items:p}:p||{};
+ var r=rests(p,now),quiet=r.quiet,until=r.until,seen={};
  var items=(p.items||[]).map(function(x){
   var at=Math.round(+x.at),stop=Math.round(+x.until)||at+90*6e4,next=quiet.filter(function(q){return q[0]>at})[0];
   return {id:line(x.id,64),at:at,until:next?Math.min(stop,next[0]):stop,title:line(x.title,80),body:line(x.body,240),path:x.path||'home'}
@@ -53,7 +60,44 @@ function clean(p,now){
  }).sort(function(a,b){return a.at-b.at}).slice(0,MAX);
  return {items:items,quiet:quiet,until:until}
 }
+/* ---------- ההתראה הקבועה ----------
+   תוכנית של שלבים לימים הקרובים. הטלפון מציג בכל רגע שלב אחד: הראשון שעוד לא סומן ושהזמן שלו עוד לא עבר.
+   plan = {days:[{iso, line?, end?:{title,body}, stages:[stage,...]}], quiet?, until?}     null מסיר את ההתראה
+   stage = {id:'tefillin:2026-12-23', icon:'tefillin'|'mincha'|'arvit', from, start?, until, title, soon?, body, done?, marked?, clears?}
+     from ממתי מותר להציג · start ממתי הזמן עצמו (לפניו הכותרת היא soon והשעון יורד עד start) · until הרגע שבו השעון מגיע לאפס
+     done הכיתוב של הכפתור · marked מתי סומן (0 כשלא) · clears מזהים של תזכורות חד־פעמיות (set) שמתבטלות כשמסמנים
+     line משפט היום · end שורת סיום שקטה אחרי שהשלב האחרון של היום סומן
+   שלב שנוגע בשבת או בחג נחתך בכניסה, ושלב שמתחיל בתוכם נזרק. באייפון אין התראה קבועה: מגיעה התראה רגילה בתחילת כל שלב. */
+var STAGE=/^[a-z]{1,12}:\d{4}-\d\d-\d\d$/,ICON={tefillin:1,mincha:1,arvit:1};
+function cleanPin(p,now){
+ p=p||{};var r=rests(p,now),quiet=r.quiet,seen={},n=0;
+ var days=(p.days||[]).slice(0,16).map(function(d){
+  var e=d.end&&line(d.end.title,60)?{title:line(d.end.title,60),body:line(d.end.body,120)}:null;
+  var stages=(d.stages||[]).slice(0,6).map(function(x){
+   var from=Math.round(+x.from),until=Math.round(+x.until),start=Math.min(Math.max(Math.round(+x.start)||from,from),until);
+   quiet.forEach(function(q){if(q[0]>from&&q[0]<until)until=q[0]});
+   return {id:String(x.id),icon:ICON[x.icon]?x.icon:'tefillin',from:from,start:Math.min(start,until),until:until,title:line(x.title,60),soon:line(x.soon,60),body:line(x.body,120),
+    done:line(x.done,24),marked:Math.max(0,Math.round(+x.marked)||0),clears:(Array.isArray(x.clears)?x.clears:[]).slice(0,4).map(function(c){return line(c,64)})}
+  }).filter(function(x){
+   if(!STAGE.test(x.id)||seen[x.id]||!x.title||!(x.from<x.until)||x.until<=now||x.until>r.until)return false;
+   if(quiet.some(function(q){return x.from>=q[0]&&x.from<q[1]}))return false;
+   n++;return seen[x.id]=true
+  });
+  return {iso:line(d.iso,10),line:line(d.line,140),end:e,stages:stages}
+ }).filter(function(d){return /^\d{4}-\d\d-\d\d$/.test(d.iso)&&d.stages.length});
+ days.sort(function(a,b){return a.stages[0].from-b.stages[0].from});
+ return {days:days,quiet:quiet,until:r.until,count:n}
+}
 N.notify={
+ /* מציג או מעדכן את ההתראה הקבועה. null מסיר אותה. מחזיר הבטחה: כמה שלבים התקבלו */
+ pin:function(p){
+  if(!kind)return Promise.resolve(0);
+  if(!p)return ask('pin',{days:[],quiet:[],until:0});
+  var c=cleanPin(p,Date.now());delete c.count;return ask('pin',c)
+ },
+ /* מה שסומן בכפתור של ההתראה מאז הפעם הקודמת: [{id,at}]. הטלפון שוכח אותם אחרי שמסר */
+ marks:function(){return kind?ask('marks').then(function(a){return Array.isArray(a)?a:[]}):Promise.resolve([])},
+ cleanPin:cleanPin,
  state:function(){return kind?ask('state'):Promise.resolve('off')},
  /* מבקש רשות. כשהתזכורות חסומות בטלפון נפתח המסך המתאים בהגדרות, והתשובה מגיעה כשחוזרים לסידור */
  ask:function(){return kind?ask('ask'):Promise.resolve('off')},
@@ -73,6 +117,7 @@ N.notify={
 };
 
 /* ---------- מבחוץ פנימה ---------- */
+N.marked=function(){if(N.onmarks)N.onmarks()};
 N.open=function(p){if(!N.ok(p))return false;if(OR.closeSheet)OR.closeSheet();if(OR.go)OR.go(p);else location.hash=p;return true};
 /* לחצן החזרה של אנדרואיד. true כשהעמוד טיפל, false כשאפשר לצאת: רק ממסך הבית, בהיכרות הראשונה ובמנוחת שבת */
 N.back=function(){
