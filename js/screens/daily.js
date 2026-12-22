@@ -47,5 +47,5 @@ OR.screen('hard',function(a){return Promise.all([OR.need('chizuk').catch(functio
   (x&&x.say?'<blockquote class="say2" style="margin:14px var(--gut) 0"><p>'+E(x.say.t)+'</p><footer>'+OR.refLink(x.say.src)+'</footer></blockquote>':'')+(x&&x.step?'<div class="homeb"><small>צעד אחד קטן, עכשיו</small><p>'+E(x.step)+'</p></div>':'')+
   (ps.length?ui.sec('פרק תהילים','<div class="chips">'+ps.map(function(n){return ui.chip({to:'psalms/'+n,t:'פרק '+OR.gem(n)})}).join('')+'</div>'):'')+
   (x&&x.pray?ui.sec('תפילה קצרה','<div class="prose" style="padding:0">'+[].concat(x.pray).map(function(l){return '<p>'+E(l)+'</p>'}).join('')+'</div>'):'')+
-  (st.length?ui.sec('סיפור אחד',st.map(function(s){return OR.tale(s)}).join('')):'')+(!x||x.help?HELP:'')+'<div class="sec">'+ui.a('petitions','תפילות אישיות','btn lite sm')+'</div>'}})});
+  (st.length?ui.sec('סיפור אחד',OR.tale(st[0],{cls:'big'}),st.length>1?{more:['stories','עוד סיפורים']}:{}):'')+(!x||x.help?HELP:'')+'<div class="sec">'+ui.a('petitions','תפילות אישיות','btn lite sm')+'</div>'}})});
 })();

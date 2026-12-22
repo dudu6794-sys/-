@@ -89,11 +89,11 @@ function day(n,st){
  var row=function(x){return '<div class="st'+(x.done?' done':'')+(x.is&&!hide[x.k]?' is':'')+'" data-k="'+x.k+'">'+ui.a(x.to,ui.pi(x.i,46)+'<span class="rt"><b>'+OR.esc(x.t)+'</b><small>'+OR.esc(x.s)+'</small></span>'+(x.past?'':'<span class="re">'+E().clock(x.at)+'</span>'),'sa')+ui.b('did:'+x.k,OR.i('check',17),'dt',(x.done?'לבטל סימון: ':'לסמן שנעשה: ')+x.t,' aria-pressed="'+!!x.done+'"')+'</div>'};
  var fin=!rest.length&&done?'<p class="dayfin">'+ui.pi('bed',40)+'<span>'+OR.esc(OR.withName?OR.withName('הדרך של היום הושלמה'):'הדרך של היום הושלמה')+'. יישר כוח.</span></p>':'';
  return ui.sec('הדרך של היום','<div class="day">'+show.map(row).join('')+'</div>'+(all?'':fin),
- {end:ui.b('dayopen',all?'רק מה שנשאר':'כל היום','more'),sub:done&&rest.length?'נעשו '+done+' מתוך '+p.length+'.':''})
+ {end:ui.b('dayopen',all?'רק מה שנשאר':'כל היום','more'),sub:done&&rest.length?'נעשו '+done+' מתוך '+p.length+'.':!done&&show.length&&!OR.store.get('dayused',false)?'כשמסיימים, לוחצים על העיגול והשורה יורדת מהרשימה.':''})
 }
 OR.act.did=function(k){var was=OR.did.has(k),x=(OR.dayPath(OR.clock()).filter(function(y){return y.k===k})[0]||{}).t||'';
  var el=document.querySelector('.day .st[data-k="'+k+'"]');
- var go=function(){OR.did.set(k,was?false:1);redo();if(!was)OR.toast('נעשה'+(x?': '+x:''),['ביטול','undid:'+k])};
+ var go=function(){OR.did.set(k,was?false:1);OR.store.set('dayused',true);redo();if(!was)OR.toast('נעשה'+(x?': '+x:''),['ביטול','undid:'+k])};
  if(!was&&el&&!OR.store.get('dayopen',false)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){el.classList.add('going');setTimeout(go,260)}else go()};
 OR.act.undid=function(k){OR.did.set(k,false);OR.$('#toast').className='';redo()};
 OR.act.dayopen=function(){OR.store.set('dayopen',!OR.store.get('dayopen',false));redo()};
