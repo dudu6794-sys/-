@@ -13,21 +13,22 @@ OR.fresh={
 };
 function mine(x){var me=OR.me(),f=OR.family(me.father);return (!x.who||x.who==='all'||x.who===me.g)&&(!x.c||x.c==='all'||[].concat(x.c).some(function(c){return f[c]||c===me.rite}))}
 OR.halHint=function(h){var x=h.b[0].trim();return x.length>88?x.slice(0,88).replace(/\s+\S*$/,'')+'…':x};
-OR.prep.halacha=function(a){var o={list:[],byId:{}};a.forEach(function(h){if(h.guide){var g=OR.sets.guides.byId[h.guide],x=g&&(h.step!=null?g.steps[h.step]:g.custom[h.custom]);if(!x||!x.b)return;h=Object.assign({},h,{b:[x.b],src:x.src||g.src||[],more:['למדריך המלא · '+g.t,'guide/'+g.id],say:x.say||'',sayf:x.sayf||''})}if(!h.b||!h.b.join('').trim())return;o.list.push(h);o.byId[h.id]=h});o.pool=function(iso){var d=OR.engine.day(iso);return o.list.filter(function(x){return mine(x)&&(!x.cal||x.cal.some(function(v){return (d.monthNum===13?12:d.monthNum)===v[0]&&d.day>=v[1]&&d.day<=v[2]}))})};o.today=function(iso){return OR.fresh.pick('hal',o.pool(iso),1,iso)[0]};return o};
+OR.prep.halacha=function(a){var o={list:[],byId:{}};a.forEach(function(h){if(h.guide){var g=OR.sets.guides.byId[h.guide],x=g&&(h.step!=null?g.steps[h.step]:g.custom[h.custom]);if(!x||!x.b)return;h=Object.assign({},h,{t:(function(){var gt=g.t.split(':')[0].trim(),st=String(h.t||'').trim();return !st||st===g.t||st.indexOf(gt)===0?g.t:gt+': '+st})(),b:[x.b],src:x.src||g.src||[],more:['למדריך המלא · '+g.t,'guide/'+g.id],say:x.say||'',sayf:x.sayf||''})}if(!h.b||!h.b.join('').trim())return;o.list.push(h);o.byId[h.id]=h});o.pool=function(iso){var d=OR.engine.day(iso);return o.list.filter(function(x){return mine(x)&&(!x.cal||x.cal.some(function(v){return (d.monthNum===13?12:d.monthNum)===v[0]&&d.day>=v[1]&&d.day<=v[2]}))})};o.today=function(iso){return OR.fresh.pick('hal',o.pool(iso),1,iso)[0]};return o};
 OR.prep.bedtime=function(a){var o={list:a,byId:{}};a.forEach(function(x){o.byId[x.id]=x});return o};
 OR.prep.chizuk=function(a){var o={list:a,byId:{}};a.forEach(function(x){o.byId[x.id]=x});return o};
 /* שורות למסך היום */
 OR.dailyBox=function(n,d){
  var H=OR.sets.halacha,S=OR.sets.stories,Q=OR.sets.qa,rows=[],eve=n.min>=17*60+30||n.min<4*60,h=H&&H.today(d.iso),kids=S&&OR.fresh.pick('bed',S.list.filter(function(s){return s.kids&&(!OR.sets.bedtime||OR.sets.bedtime.byId[s.id])}).map(function(s){return {id:s.id,s:s}}).filter(function(x){return !OR.store.get('read',{})[x.id]}),1,d.iso)[0];
  if(eve&&kids)rows.push(ui.row({to:'story/'+kids.id+'/bed',icon:ui.pi('bed',46),over:'סיפור לפני השינה',t:kids.s.t,s:(kids.s.mins||1)+' דק׳ · '+(OR.me().kids?'לקרוא לילדים':'סיפור קצר לסוף היום')}));
- if(h)rows.push(ui.row({to:'halacha/'+h.id,icon:ui.pi('greenbook',46),over:'הלכה ליום הזה',t:h.t,s:OR.halHint(h)}));
+ if(h)rows.push(ui.row({to:'halacha/'+h.id,icon:ui.pi('greenbook',46),over:'הלכה ליום הזה'+(h.topic?' · '+h.topic:''),t:h.t,s:OR.halHint(h),kind:'הלכה'}));
  var hs=OR.studyToday?OR.studyToday(d):'';if(hs)rows.push(hs);
  if(Q){var q=OR.fresh.pick('qa',Q.list.filter(mine),1,d.iso)[0];if(q)rows.push(ui.row({to:'q/'+q.id,icon:ui.pi('search',46),over:'שאלה אחת',t:q.q,s:q.topic}))}
  if(!eve&&kids&&OR.me().kids)rows.push(ui.row({to:'stories/kids',icon:ui.pi('bed',46),over:'לילדים',t:'סיפורים לפני השינה',s:'קצרים, עם שאלה לסוף'}));
  /* שלושה דברים חדשים ליום, לא יותר. ״כשקשה לי״ עבר לסוף מסך היום */
  var th=OR.dailyThread&&OR.dailyThread(d);if(th)rows.splice(2,0,ui.row({to:th.to,icon:ui.pi('scroll',46),over:'זה לא נגמר כאן',t:th.t,s:th.s}));
  rows=rows.slice(0,3);
- return rows.length?ui.sec('תורה בקצרה',ui.rows(rows),{sub:'שלושה דברים קטנים להיום. דקה לכל אחד.',more:['learn','הלימוד של היום']}):''
+ var kinds=rows.map(function(r){var m=/class="ov"[^>]*>([^<·]+)/.exec(r);m=m?m[1].trim():'';return /הלכה/.test(m)?'הלכה':/שאלה/.test(m)?'שאלה':/סיפור|לילדים/.test(m)?'סיפור':'לימוד'}).filter(function(x,i,a){return a.indexOf(x)===i}),ttl=kinds.length>1?kinds.slice(0,-1).join(', ')+' ו'+kinds[kinds.length-1]+' להיום':'קצר, להיום';
+ return rows.length?ui.sec(ttl,ui.rows(rows),{sub:'דקה לכל אחד.',more:['learn','הלימוד של היום']}):''
 };
 OR.screen('halacha',function(a){return Promise.all([OR.need('halacha'),OR.need('people').catch(function(){}),OR.need('communities')]).then(function(r){
  var H=r[0],h=H.byId[a[0]]||H.today(OR.clock().focusIso);if(!h)return {t:'',html:ui.top('')+ui.empty('אין הלכה','')};
