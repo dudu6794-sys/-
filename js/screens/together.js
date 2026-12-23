@@ -15,6 +15,10 @@ function wa(text){return '<a class="btn g-wa" target="_blank" rel="noopener" hre
 /* =================== פותחים קריאה =================== */
 var T={type:'psalms',purpose:'',name:'',mode:'link',n:8,letters:'',book:'m1',list:null,topic:''},troot=null,busy=false;
 var TYPES=[['psalms','תהילים'],['brit','ברית יצחק'],['mishna','משניות'],['tikun','התיקון הכללי'],['letter','איגרת הרמב״ן'],['house','חנוכת הבית']];
+/* כל קריאה מדברת על עצמה: שם, משפט אחד, והקדשות שמתאימות לה. מתהילים מגיעים רק לתהילים, ומהסידור ומהחיפוש לכל השאר */
+var ABOUT={psalms:'מחלקים את הספר בין כולם, ומשלימים אותו יחד.',brit:'הלימוד של הלילה שלפני הברית. מחלקים אותו בין כולם, וכל אחד קורא חלק.',mishna:'לומדים משניות יחד, לעילוי נשמה או לכל זכות. כל אחד לוקח חלק.',tikun:'עשרת המזמורים שתיקן רבי נחמן מברסלב. מחלקים אותם בין כולם.',letter:'המכתב של הרמב״ן לבנו. כל אחד קורא חלק קצר.',house:'הלימוד לכבוד הבית החדש. מחלקים אותו בין כולם.'};
+var FITS={brit:['','honor','success','thanks'],mishna:['','ilui','refua','success','honor'],house:['','honor','success','thanks'],letter:['','success','refua','ilui','honor']};
+var TABOF=function(t){return t==='psalms'?'psalms':'siddur'},pathOf=function(t){return t==='psalms'||!ABOUT[t]?'together':'together/'+t},nameOf=function(t){return t==='psalms'?'קוראים תהילים יחד':(TYPES.filter(function(x){return x[0]===t})[0]||['','קוראים יחד'])[1]};
 var FOR=[['','בלי הקדשה'],['refua','לרפואת'],['ilui','לעילוי נשמת'],['success','להצלחת'],['shiduch','לזיווג של'],['birth','ללידה קלה של'],['thanks','להודות על'],['honor','לכבוד']];
 function opts(){
  var o={type:T.type,purpose:T.purpose,name:T.purpose?T.name:''};
@@ -25,7 +29,7 @@ function opts(){
  return o
 }
 function mineRows(){
- var l=Gr.mine().filter(function(x){return x.code!==Gr.ALL});
+ var l=Gr.mine().filter(function(x){return x.code!==Gr.ALL&&x.type===T.type});
  return l.slice(0,6).map(function(x){return ui.row({to:'group/'+x.code,icon:ui.pi(ICON[x.type]||'envelopes',46),t:x.heading,s:x.line+(x.local?' · במכשיר הזה':'')+(x.boss&&!x.local?' · פתחת אותה':'')})})
 }
 function allRow(){
@@ -36,20 +40,23 @@ function form(){
  /* בלי שרת אין קישור משותף, ומציעים רק מה שעובד: לבד, או חלוקה שנשלחת בהודעה */
  if(!online()&&T.mode==='link')T.mode='fixed';
  var mine=mineRows(),fx=T.mode==='fixed',ms=T.type==='mishna';
- return ui.top('קוראים יחד')+'<div class="ph g-ph">'+OR.art.pic('readers',{eager:1})+'</div>'+ui.band()+
- '<div class="in">'+ui.rows([allRow()].concat(mine))+'</div>'+
- ui.sec('מה קוראים?','<div class="chips">'+TYPES.map(function(x){return ui.chip({act:'tgt:'+x[0],t:x[1],on:T.type===x[0]})}).join('')+'</div>'+
-  (T.list&&T.type==='psalms'?'<p class="g-note">'+E(T.topic)+': '+T.list.length+' פרקים. '+ui.b('tgall','כל הספר','more')+'</p>':'')+
-  (ms?'<div class="tg-f"><label>לפי אותיות השם<input type="text" data-k="letters" maxlength="30" autocomplete="off" placeholder="למשל אברהם" value="'+E(T.letters)+'"></label><label>או מסכת שלמה<select data-k="book">'+Gr.core.mishna().map(function(m){return '<option value="'+m.b+'"'+(m.b===T.book?' selected':'')+'>'+E(m.name)+'</option>'}).join('')+'</select></label></div><p class="g-note">לפי השם: פרק לכל אות, ובסוף המשניות של אותיות נשמה.</p>':''))+
- ui.sec('למי מקדישים?','<div class="chips">'+FOR.map(function(x){return ui.chip({act:'tgp:'+x[0],t:x[1],on:T.purpose===x[0]})}).join('')+'</div>'+
-  (T.purpose?'<div class="tg-f"><input type="text" data-k="name" maxlength="60" autocomplete="off" aria-label="השם" placeholder="'+(T.purpose==='thanks'?'על מה מודים':T.purpose==='honor'?'לכבוד מי':'השם, ושם האם או האב')+'" value="'+E(T.name)+'"></div>':''))+
- ui.sec('איך קוראים?',ui.seg('tgm',[['self','לבד']].concat(online()?[['link','קישור אחד לכולם']]:[],[['fixed','חלוקה לקוראים']]),T.mode)+
+ var fits=FOR.filter(function(x){return !FITS[T.type]||FITS[T.type].indexOf(x[0])>=0}),top=(T.type==='psalms'&&online()?[allRow()]:[]).concat(mine);
+ return ui.top(nameOf(T.type),{sub:T.type==='psalms'?'':'לחלק בין כולם ולשלוח'})+'<div class="ph g-ph">'+OR.art.pic(T.type==='psalms'?'readers':PIC[T.type],{eager:1})+'</div>'+ui.band()+
+ '<p class="tg-ab in">'+E(ABOUT[T.type])+'</p>'+
+ (top.length?ui.sec('כבר פתוח אצלך',ui.rows(top)):'')+
+ (T.list&&T.type==='psalms'?'<p class="g-note in">'+E(T.topic)+': '+T.list.length+' פרקים. '+ui.b('tgall','כל הספר','more')+'</p>':'')+
+  (ms?ui.sec('מה לומדים?','<div class="tg-f"><label>לפי אותיות השם<input type="text" data-k="letters" maxlength="30" autocomplete="off" placeholder="למשל אברהם" value="'+E(T.letters)+'"></label><label>או מסכת שלמה<select data-k="book">'+Gr.core.mishna().map(function(m){return '<option value="'+m.b+'"'+(m.b===T.book?' selected':'')+'>'+E(m.name)+'</option>'}).join('')+'</select></label></div><p class="g-note">לפי השם: פרק לכל אות, ובסוף המשניות של אותיות נשמה.</p>'):'')+
+ ui.sec('איך מחלקים?',ui.seg('tgm',[['self','לבד']].concat(online()?[['link','קישור אחד לכולם']]:[],[['fixed','חלוקה לקוראים']]),T.mode)+
   '<p class="g-note">'+(T.mode==='self'?'הקריאה נשמרת במכשיר הזה, עד שמסיימים.':T.mode==='link'?'כל אחד מקבל ישר חלק פנוי.'+(T.type==='psalms'&&!T.list?' בתום 150 הפרקים ממשיכים לספר הבא באותו קישור.':'')+'':online()?'כל קורא מקבל חלק משלו וקישור משלו. אפשר להוסיף קורא גם באמצע.':'שולחים הודעה אחת, ובה כתוב לכל קורא איזה חלק הוא קורא.')+'</p>'+
   (fx?'<div class="tg-n">'+ui.b('tgn:-1',OR.i('minus',22),'ib','פחות')+'<output aria-live="polite">'+T.n+'</output>'+ui.b('tgn:1',OR.i('plus',22),'ib','יותר')+'<span>קוראים</span></div><div class="chips">'+[7,8,9,10,20,30].filter(function(n){return n<=(T.max||150)}).map(function(n){return ui.chip({act:'tgq:'+n,t:String(n),on:T.n===n})}).join('')+'</div>':'')+
   '<p class="tg-pv" role="status"></p>')+
- '<div class="in tg-go">'+ui.b('tgo',T.mode==='self'?'להתחיל לקרוא':'לפתוח את הקריאה','btn')+
- (!online()&&T.mode!=='self'?'<p class="g-note">הסימון של מי שקרא נשמר בינתיים רק במכשיר הזה.</p>':'')+'</div>'
+ ui.sec('למי מקדישים?','<div class="chips">'+fits.map(function(x){return ui.chip({act:'tgp:'+x[0],t:x[1],on:T.purpose===x[0]})}).join('')+'</div>'+
+  (T.purpose?'<div class="tg-f"><input type="text" data-k="name" maxlength="60" autocomplete="off" aria-label="השם" placeholder="'+(T.purpose==='thanks'?'על מה מודים':T.purpose==='honor'?'לכבוד מי':'השם, ושם האם או האב')+'" value="'+E(T.name)+'"></div>':''))+
+ '<div class="in tg-go">'+ui.b('tgo',T.mode==='self'?'להתחיל לקרוא':'לחלק ולשלוח','btn')+
+ (!online()&&T.mode!=='self'?'<p class="g-note">הסימון של מי שקרא נשמר בינתיים רק במכשיר הזה.</p>':'')+
+ (T.type==='psalms'?'':ui.a(READ[T.type],'רק לקרוא, בלי לחלק','more'))+'</div>'
 }
+var READ={brit:'book/brit',mishna:'pardes/mishna',tikun:'psalms/for/tikun',letter:'book/letter',house:'book/house'};
 function pv(){
  var el=troot&&OR.$('.tg-pv',troot);if(!el)return;var o=opts(),k=JSON.stringify(o);
  Gr.preview(o).then(function(p){if(!troot||k!==JSON.stringify(opts()))return;
@@ -59,7 +66,7 @@ function pv(){
  },function(e){el.textContent=e.message})
 }
 function redo(){if(!troot)return;var y=scrollY,a=document.activeElement,k=a&&a.dataset&&a.dataset.k;troot.innerHTML=form();scrollTo(0,y);if(k){var f=OR.$('[data-k='+k+']',troot);if(f){f.focus();try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}}pv()}
-OR.act.tgt=function(v){T.type=v;if(v!=='psalms'){T.list=null}redo()};OR.act.tgp=function(v){T.purpose=v;redo();var f=OR.$('[data-k=name]',troot);if(f&&v)f.focus()};
+OR.act.tgp=function(v){T.purpose=v;redo();var f=OR.$('[data-k=name]',troot);if(f&&v)f.focus()};
 OR.act.tgm=function(v){T.mode=v;redo()};OR.act.tgall=function(){T.list=null;redo()};
 OR.act.tgn=function(v){T.n=Math.max(1,Math.min(T.max||150,T.n+ +v));redo()};OR.act.tgq=function(v){T.n=+v;redo()};
 OR.act.tgo=function(_v,e){
@@ -67,10 +74,10 @@ OR.act.tgo=function(_v,e){
  busy=true;e.disabled=true;Gr.create(opts()).then(function(g){busy=false;V.ask=T.mode!=='self';OR.go('group/'+g.code)},function(x){busy=false;e.disabled=false;say(x)})
 };
 OR.screen('together',function(a){
- if(a[0]&&TYPES.some(function(x){return x[0]===a[0]}))T.type=a[0];T.list=null;
+ var ty=TYPES.some(function(x){return x[0]===a[0]})?a[0]:'psalms';if(ty!==T.type){T.purpose='';T.name=''}T.type=ty;T.list=null;
  var pre=a[1]&&T.type==='psalms'?OR.need('psalmnotes').then(function(N){var t=N.topic&&N.topic[a[1]];if(t){T.list=t.list.map(function(x){return x.n});T.topic=t.t;T.purpose={refua:'refua',zivug:'shiduch',leida:'birth',neshama:'ilui',hodaya:'thanks'}[a[1]]||''}},function(){}):Promise.resolve();
  if(online()&&!Gr.state(Gr.ALL)&&!OR.isResting())Gr.everyone().then(function(){if(troot)redo()},function(){});
- return pre.then(function(){return {t:'קוראים יחד',tab:'psalms',trail:false,html:form(),after:function(r){troot=r;pv();
+ return pre.then(function(){return {t:nameOf(ty),tab:TABOF(ty),trail:false,html:form(),after:function(r){troot=r;pv();
   r.oninput=function(ev){var k=ev.target.dataset&&ev.target.dataset.k;if(!k)return;T[k]=ev.target.value;if(k!=='name')pv()}},leave:function(){troot=null}}})
 });
 
@@ -98,7 +105,7 @@ function board(g){
  else if(want&&want.state==='free')act='<span class="k">'+(want.name?'שלום '+E(want.name):'החלק שלך')+'</span><h2>'+E(want.title)+'</h2><p class="u">'+about(want.minutes)+'</p><div class="ps-two">'+ui.b('gtake:'+want.slot,'להתחיל לקרוא','btn g-big')+'</div>';
  else if(g.mode==='fixed')act='<h2>בוחרים חלק</h2><p class="u">נוגעים בחלק פנוי ברשימה, וקוראים.</p>'+(g.free?'':'<p class="u">כל החלקים כבר אצל קוראים. '+ui.b('gadd','יש עוד קורא','more')+'</p>');
  else act='<h2>'+(g.free?OR.T('רוצה לקרוא '+o+'?','רוצה לקרוא '+o+'?'):'כל מה שנשאר נמצא בקריאה')+'</h2><p class="u">'+(g.free?(o==='פרק'&&g.type==='psalms'?'פרק לוקח דקה או שתיים.':'כל '+o+' קצר.'):'בעוד כמה דקות אולי יתפנה '+o+'.')+'</p><div class="ps-two">'+(g.free?ui.b('gget','לקבל '+o,'btn g-big'):'')+'</div>'+(g.myRead?'<p class="u">קראת כאן '+g.myRead+'. יישר כוח.</p>':'');
- var list=harpy(g)?OR.harp({label:'מצב הקריאה',state:function(n){var p=g.parts[n-1];return p.state==='done'?'on'+(V.lit&&V.lit[n]?' lit':''):p.mine?'me':p.state!=='free'?'rd':''}})+'<p class="g-note">זהב: נקרא. מהבהב: מישהו קורא עכשיו. נוגעים במיתר כדי לבחור פרק.</p>':ui.rows(g.parts.map(function(p){return partRow(g,p)}));
+ var list=harpy(g)?OR.harp({label:'מצב הקריאה',state:function(n){var p=g.parts[n-1];return p.state==='done'?'on'+(V.lit&&V.lit[n]?' lit':''):p.mine?'me':p.state!=='free'?'rd':''}})+'<p class="g-note">זהב: נקרא. מהבהב: מישהו קורא עכשיו. נוגעים במיתר כדי לבחור פרק.</p>'+'<div class="ps-key">'+OR.harpSound()+'</div>':ui.rows(g.parts.map(function(p){return partRow(g,p)}));
  return bar(g)+hero(g)+prog(g)+'<section class="now g-now">'+act+'</section>'+
  ui.sec(harpy(g)?'כל הספר':'מי קורא מה',list,{end:g.mode==='fixed'&&!g.complete&&!g.closed?ui.b('gadd','יש עוד קורא','more'):''})+
  (g.type==='house'?'<p class="g-note in">את הפתיחה ואת הבקשה שבסוף אומרים כולם יחד. קדיש רק במניין.</p>':'')+
@@ -223,7 +230,7 @@ OR.act.gmenu=function(){
 };
 OR.act.gclose=function(){OR.closeSheet();run(Gr.close(V.code))};OR.act.gopen=function(){OR.closeSheet();run(Gr.reopen(V.code))};
 OR.act.gdel=function(){OR.sheet('למחוק לכולם?','<p style="margin-bottom:16px">הקישור יפסיק לעבוד אצל כל הקוראים, ואי אפשר להחזיר.</p><div class="ps-two">'+ui.b('gdel2','למחוק','btn')+ui.b('sheet:x','להשאיר','btn lite')+'</div>')};
-OR.act.gdel2=function(){OR.closeSheet();Gr.remove(V.code).then(function(){OR.go('together',true)},say)};
+OR.act.gdel2=function(){var g=now(),to=pathOf(g?g.type:'psalms');OR.closeSheet();Gr.remove(V.code).then(function(){OR.go(to,true)},say)};
 
 OR.screen('group',function(a){
  var p=Gr.parse(a[0]||''),me=OR.me();if(!p)return {t:'קוראים יחד',html:ui.top('קוראים יחד')+ui.empty('הקישור לא שלם','כדאי להעתיק אותו שוב מההודעה.',ui.a('together','לפתוח קריאה חדשה','btn'))};
@@ -242,7 +249,7 @@ OR.screen('group',function(a){
   var g=Gr.state(code);
   V={code:code,slot:slot,root:null,off:null,key:'',direct:direct||!!(g&&!g.boss&&!g.local),board:ask||!!slot&&!(g&&g.my&&g.my.slot===slot),done:null,ask:ask,fest:0,lit:{}};
   var v=V;
-  return {t:g?g.heading:'קוראים יחד',tab:'psalms',trail:false,bare:!me.done,html:ui.wait(),after:function(r){v.root=r;v.off=Gr.on(code,paint);if(!Gr.state(code))paint(null)},leave:function(){if(v.off)v.off();OR.read.detach();v.root=null;v.key=''}};
+  return {t:g?g.heading:'קוראים יחד',tab:g?TABOF(g.type):'psalms',trail:false,bare:!me.done,html:ui.wait(),after:function(r){v.root=r;v.off=Gr.on(code,paint);if(!Gr.state(code))paint(null)},leave:function(){if(v.off)v.off();OR.read.detach();v.root=null;v.key=''}};
  },function(){return {t:'קוראים יחד',bare:!me.done,html:ui.top('קוראים יחד')+ui.empty('לא הצלחנו לפתוח את הקריאה','בדקו שהקישור שלם ושהמכשיר מחובר לרשת.',ui.b('gagain','ניסיון נוסף','btn'))}})
 
 });

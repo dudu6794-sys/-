@@ -23,7 +23,8 @@ OR.points=function(n,d,me){
   if(sp.length||base.length)o.unshift({top:1,line:1,i:'siddur',plain:!sp.length,t:sp.length?sp.slice(0,4).join(', ')+(sp.length>4?' ועוד':''):'כרגיל',s:[base.length?base.join(', ')+'.':'',meal.length?'בברכת המזון: '+meal.join(', ')+'.':'',eve.length?'הערב: '+eve.join(', ')+'.':''].filter(Boolean).join(' '),to:'day/'+d.iso})}catch(e){}
  /* ימי שנה מהעץ שלי: היום ושלושה ימים לפני */
  if(OR.treeDays)OR.treeDays(d).reverse().forEach(function(y){y.top=1;o.splice(1,0,y)});
- if(!f&&d.parasha&&d.weekday<6&&!OR.did.has('learn.mikra'))add('scroll','שניים מקרא ואחד תרגום','פרשת '+d.parasha+(d.weekday<5?'. נשארו '+(6-d.weekday)+' ימים עד שבת.':'. משלימים היום.'),'day/parsha-'+(OR.PARSHA.indexOf(d.parasha.split('־')[0])+1));
+ /* שניים מקרא שייך ללימוד של היום. כאן הוא מופיע רק ביום שישי, כשמשלימים, ומוביל אל הקריאה עצמה */
+ if(!f&&d.parasha&&d.weekday===5&&!OR.did.has('learn.mikra')){var sm=null;try{sm=en.studyDays(d.iso).mikra}catch(e){}add('scroll','שניים מקרא ואחד תרגום','פרשת '+d.parasha+'. משלימים היום, לפני שבת.',sm&&sm.aliya&&sm.path?sm.path:'learn/mikra')}
  var up=0;for(i=1;i<=10&&up<2;i++){var q=en.day(en.add(d.iso,i),{walled:me.walled}),v=q.events.filter(function(y){return !/^(ערב|שבת מברכים|חול המועד)/.test(y)})[0];if(v){add('almond',v,i===1?'מחר':i===2?'בעוד יומיים':'בעוד '+i+' ימים, '+q.weekdayName,'day/'+q.iso);up++}}
  return o
 };

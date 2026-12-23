@@ -63,7 +63,7 @@ OR.screen('pardes',function(a){return Promise.all([OR.need('shelf'),OR.gloss?OR.
   var cont=la.map(function(x,i){var b=S.byId[x.id],k=A.book(x.id);return ui.row({to:x.p,icon:k?'<span class="bth">'+A.pic(k,{small:1})+'</span>':ui.pi('redribbon',44),t:L[i],s:b.t===L[i]?'':'',end:null})});
   var study=st?[st.daf&&ui.row({to:st.daf.path,icon:ui.pi('books',44),over:'הדף היומי',t:st.daf.t}),
    st.mishna&&st.mishna.pair&&ui.row({to:st.mishna.pair.path,icon:ui.pi('scroll',44),over:'משנה יומית',t:st.mishna.pair.t}),
-   st.mikra&&ui.row({to:st.mikra.path,icon:ui.pi('torah',44),over:st.mikra.aliya?'שניים מקרא · '+st.mikra.part:'פרשת השבוע',t:st.mikra.t,s:st.mikra.label||''})].filter(Boolean):[];if(OR.shiurRow)study.push(OR.shiurRow());
+   st.mikra&&ui.row({to:st.mikra.path,icon:ui.pi('torah',44),over:st.mikra.aliya?'שניים מקרא · '+st.mikra.part:'פרשת השבוע',t:st.mikra.t,s:st.mikra.label||''})].filter(Boolean):[];if(OR.shiurRow)study.push(OR.shiurRow());study.push(ui.row({to:'together/mishna',icon:ui.pi('circle',44),over:'לומדים יחד',t:'משניות, מחולקות בין כולם',s:'לעילוי נשמה, לרפואה או לסיום משותף'}));
   return {t:'פרדס',tab:'pardes',trail:false,html:ui.head('פרדס','כל התורה, מאל״ף ועד תי״ו')+
    (cont.length?ui.sec('להמשיך מאיפה שעצרתי',ui.rows(cont)):'')+
    (study.length?ui.sec('הלימוד של היום',ui.rows(study),{more:['learn','כל הלימוד']}):'')+

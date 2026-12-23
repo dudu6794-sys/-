@@ -28,7 +28,7 @@ OR.screen('house-study',function(a){return Promise.all([OR.need('housestudy'),OR
   of=null;if(x.of)(x.c||[]).some(function(i){var k=OR.community(i);of=k&&(k.moments||[]).concat(k.customs||[]).filter(function(m){return m.id===x.of})[0];return of});
  var text=[x.t,x.lead||''].concat(x.b).join(' '),k=KIND[x.kind]||KIND.study,read=(x.read||[]).filter(function(q){return q.path}),pool=c?H.at(c):H.world(),seen=OR.fresh.seen('hs'),nx=pool.filter(function(y){return y.id!==x.id&&!seen[y.id]})[0]||pool.filter(function(y){return y.id!==x.id})[0];
  var rel=[].concat(x.rel||[]).map(function(q){q=String(q);var y=/^story\//.test(q)&&S&&S.byId[q.slice(6)],z=/^person\//.test(q)&&P&&P.byId[q.slice(7)];return y?{t:y.t,to:q}:z?{t:z.s||z.n,to:q}:null}).filter(Boolean);
- return {t:x.t,tab:'people',kind:'text',html:ui.top(k[0]+' מהבית',{sub:C?OR.houseName(C):x.place||'',tools:ui.b('textsize',OR.i('textsize',21),'ib','גודל ותצוגה')})+OR.trail.html()+
+ return {t:x.t,tab:'people',kind:'text',html:ui.top(k[0]+' מהבית',{sub:C?OR.houseName(C):x.place||'',tools:OR.read.size()})+OR.trail.html()+
   A.hero(A.tell(text,{id:x.id,era:'recent',c:c?[c]:[]},x.id),'psty')+ui.band()+
   '<article class="prose st" style="font-size:calc(var(--fs)*.79)"><h1>'+E(x.t)+'</h1>'+(x.lead?'<p class="hld">'+E(x.lead)+'</p>':'')+ui.paras(b,{c:x.c||[],p:p?[p.id]:s?s.people:[]})+'</article>'+
   (x.sure===false?'<p class="in hsn">לפי מסורת הקהילה.</p>':'')+
@@ -66,7 +66,7 @@ OR.screen('shiur',function(a){return OR.need('shiurim').then(function(S){
  OR.act.shn=function(v){var p=prog(x.id),i=+v,nx;p.d=Object.assign({},p.d);p.d[i]=1;nx=i+1<n?i+1:-1;if(nx<0){nx=first(p)}p.c=nx;keep(x.id,p);OR.did.set('learn');draw(nx>=0?nx:n-1)};
  OR.act.shr=function(){keep(x.id,null);draw(0)};
  var next=g?g.items[g.items.indexOf(x.id)+1]:null,ch=[].concat(x.rel||[],next?[next]:[]).filter(function(i,k,l){return S.byId[i]&&i!==x.id&&l.indexOf(i)===k}).slice(0,4).map(function(i){return {t:S.byId[i].t,to:'shiur/'+i}});
- return {t:x.t,tab:'pardes',kind:'text',html:ui.top('מסלול לימוד',{sub:x.topic||g&&g.t||'',tools:ui.b('textsize',OR.i('textsize',21),'ib','גודל ותצוגה')})+OR.trail.html()+'<article class="prose st" style="font-size:calc(var(--fs)*.79)"><h1>'+E(x.t)+'</h1>'+(x.intro?'<p>'+E(x.intro)+'</p>':'')+'</article><div id="shx">'+body()+'</div>'+OR.pardesBox([],{chips:ch.concat([{t:'לכל המסלולים',to:'shiurim'}])}),
+ return {t:x.t,tab:'pardes',kind:'text',html:ui.top('מסלול לימוד',{sub:x.topic||g&&g.t||'',tools:OR.read.size()})+OR.trail.html()+'<article class="prose st" style="font-size:calc(var(--fs)*.79)"><h1>'+E(x.t)+'</h1>'+(x.intro?'<p>'+E(x.intro)+'</p>':'')+'</article><div id="shx">'+body()+'</div>'+OR.pardesBox([],{chips:ch.concat([{t:'לכל המסלולים',to:'shiurim'}])}),
   after:function(r){box=OR.$('#shx',r)}}})});
 OR.shiurRow=function(){return ui.row({to:'shiurim',icon:ui.pi('road',46),t:'מסלולי לימוד',s:'נושא אחד, כמה צעדים קצרים, ושאלה בדרך'})};
 })();

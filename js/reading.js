@@ -9,7 +9,8 @@ OR.bare=function(s){return String(s).replace(NIK,'')};
 var M='[\\u0591-\\u05BD\\u05BF\\u05C1\\u05C2\\u05C4\\u05C5\\u05C7]*',YHVH=new RegExp('י'+M+'ה'+M+'ו'+M+'ה'+M,'g');
 OR.txt=function(s,o){
  o=o||{};s=String(s==null?'':s);
- if(!(o.teamim&&St.get('teamim',true)))s=s.replace(TEAM,'').replace(/\s+([:׃])/g,'$1');
+ /* טעמי המקרא כבויים עד שמדליקים אותם ב״תצוגה״: כך הניקוד ברור */
+ if(!(o.teamim&&St.get('teamim',false)))s=s.replace(TEAM,'').replace(/\s+([:׃])/g,'$1');
  if(St.get('nikud',true)===false)s=s.replace(NIK,'');
  if(St.get('shem','short')==='short')s=s.replace(YHVH,'ה׳');
  return E(s)
@@ -59,28 +60,53 @@ OR.act.peek=function(id){OR.need('people').then(function(P){var p=P.byId[id];if(
  var kin=(p.r||[]).slice(0,5).map(function(r){return P.byId[r[1]]?ui.chip({act:'peek:'+r[1],t:r[0]+' '+(P.byId[r[1]].s||r[2]||'')}):''}).join('');
  OR.sheet(p.s||p.n,'<div style="display:flex;gap:14px;align-items:center">'+OR.seal(p,{size:92})+'<div><b style="font:700 18px/1.25 var(--hd)">'+E(p.n)+'</b><p style="color:var(--ink2)">'+E([OR.art.ERA_NAMES[p.era],OR.years?OR.years(p):''].filter(Boolean).join(' · '))+'</p>'+(p.h?'<p style="color:var(--spark);font-weight:650">הילולא '+OR.gem(p.h.d)+' ב'+E(p.h.m)+'</p>':'')+'</div></div><p style="margin:14px 0;font-size:17px;line-height:1.6">'+E(p.lead||'')+'</p>'+(kin?'<div class="chips" style="margin-bottom:16px">'+kin+'</div>':'')+ui.a('person/'+id,'לכל תולדותיו'.replace('תולדותיו',p.g==='f'?'תולדותיה':'תולדותיו'),'btn'))})};
 /* ---------- הגדרות קריאה ---------- */
+/* כמה גובה תופסים למעלה הסרגל, ובטלפון גם סימני הדרך שמתחתיו */
+function headH(){var b=OR.$('#app .bar'),w=OR.$('#app .way');return (b?b.offsetHeight:0)+(w&&getComputedStyle(w).position==='sticky'?w.offsetHeight:0)}
+/* שינוי שמזיז את השורות: השורה שקוראים עכשיו נשארת מול העיניים */
+function keep(fn){
+ var h=headH(),l=document.querySelectorAll('#app .l,#app .prose p'),e=null,r,i;
+ if(scrollY>20)for(i=0;i<l.length;i++){r=l[i].getBoundingClientRect();if(r.height&&r.bottom>h+8){e=l[i];break}}
+ var part=e&&r.top<h?(h-r.top)/r.height:0,gap=e&&r.top>=h?r.top-h:0,R=document.documentElement;R.style.overflowAnchor='none';fn();
+ if(e){h=headH();r=e.getBoundingClientRect();scrollTo(0,scrollY+r.top+part*r.height-gap-h)}
+ /* הדפדפן מתקן את הגלילה גם בעצמו. בלי זה התיקון היה נעשה פעמיים */
+ setTimeout(function(){R.style.overflowAnchor=''},300)
+}
+var FMIN=16,FMAX=46,sheetRe=null;
+/* א+ וא− שבסרגל: משנים מיד, בלי לפתוח כלום. נשמר לכל הסידור */
+OR.act.fs=function(v){var a=St.get('font',24),b=Math.max(FMIN,Math.min(FMAX,a+ +v));if(a===b){OR.toast(+v>0?'זה הגודל הכי גדול':'זה הגודל הכי קטן');return}keep(function(){St.set('font',b);OR.theme()});if(sheetRe)sheetRe()};
+OR.act.face=function(v){keep(function(){St.set('face',v);OR.theme()});if(sheetRe)sheetRe()};
+OR.act.themeset=function(v){OR.act.theme(v);if(sheetRe)sheetRe()};
+OR.act.markhere=function(){OR.act.stophere();OR.closeSheet()};
+var AP='<span class="fa">א<i>+</i></span>',AM='<span class="fa s">א<i>−</i></span>';
 OR.act.textsize=function(){
- var fs=St.get('font',24);
- function body(){return '<div class="rdset"><div class="fsz">'+ui.b('fs:-2','א','sm','להקטין')+'<span class="txt" style="padding:0;font-size:'+St.get('font',24)+'px">'+OR.txt('בָּרוּךְ שֶׁאָמַר')+'</span>'+ui.b('fs:2','א','lg','להגדיל')+'</div>'+
-  '<h3>כתב</h3>'+ui.seg('face',[['frank','דפוס'],['ezra','סת״ם וטעמים']],St.get('face','frank'))+'<h3>מראה</h3>'+ui.seg('themeset',[['light','יום'],['dark','לילה'],['auto','לפי השקיעה']],St.get('theme','light'))+
-  sw('nikud','ניקוד',St.get('nikud',true))+sw('teamim','טעמי המקרא בתנ״ך',St.get('teamim',true))+sw('shem','שם ה׳ כמו בסידור מודפס',St.get('shem','short')==='full')+sw('wake','המסך נשאר דולק בתפילה',St.get('wake',true))+'</div>'}
- function sw(k,t,v){return '<label class="sw"><span>'+t+'</span><input type="checkbox" data-set="'+k+'"'+(v?' checked':'')+'></label>'}
- OR.act.fs=function(v){St.set('font',Math.max(16,Math.min(46,St.get('font',24)+ +v)));OR.theme();re()};OR.act.face=function(v){St.set('face',v);OR.theme();re()};OR.act.themeset=function(v){OR.act.theme(v);re()};
- function re(){OR.$('#sheet .sb').innerHTML=body();on()}
- function on(){OR.$('#sheet').onchange=function(e){var k=e.target.dataset.set;if(!k)return;St.set(k,k==='shem'?(e.target.checked?'full':'short'):e.target.checked);changed=true;re()}}
- var changed=false;OR.sheet('איך נוח לקרוא',body(),{after:on,close:function(){OR.$('#sheet').onchange=null;if(changed)OR.render(true)}})
+ var changed=false;
+ function sw(k,t,s,v){return '<label class="sw"><span><b>'+t+'</b><small>'+s+'</small></span><input type="checkbox" data-set="'+k+'"'+(v?' checked':'')+'></label>'}
+ function body(){return '<div class="rdset"><h3>גודל האותיות</h3><div class="fsz">'+ui.b('fs:2',AP,'','להגדיל את האותיות')+'<span class="txt" style="padding:0;font-size:'+St.get('font',24)+'px">'+OR.txt('בָּרָ֣א',{teamim:true})+'</span>'+ui.b('fs:-2',AM,'','להקטין את האותיות')+'</div>'+
+  (on?ui.b('markhere',OR.i('bookmark',20)+'<span><b>עצרתי כאן</b><small>שמים סימנייה, ובפעם הבאה נפתח באותו מקום</small></span>','rdmk'):'')+
+  sw('nikud','ניקוד','הנקודות והקווים שמתחת לאותיות',St.get('nikud',true))+
+  sw('teamim','טעמי המקרא','סימני הניגון שמעל האותיות ומתחתן, בתנ״ך ובתהילים. בלעדיהם קל יותר לקרוא',St.get('teamim',false))+
+  sw('shem','שם ה׳ מלא','כמו בסידור מודפס. כשזה כבוי כתוב ה׳',St.get('shem','short')==='full')+
+  sw('wake','המסך נשאר דולק','המכשיר לא נכבה באמצע הקריאה',St.get('wake',true))+
+  '<h3>צורת האותיות</h3>'+ui.seg('face',[['frank','כמו בסידור'],['ezra','כמו בתנ״ך']],St.get('face','frank'))+
+  '<h3>צבע הדף</h3>'+ui.seg('themeset',[['light','בהיר'],['dark','כהה'],['auto','כהה מהשקיעה']],St.get('theme','light'))+'</div>'}
+ sheetRe=function(){OR.$('#sheet .sb').innerHTML=body()};
+ OR.sheet('תצוגה',body(),{after:function(){OR.$('#sheet').onchange=function(e){var k=e.target.dataset.set;if(!k)return;St.set(k,k==='shem'?(e.target.checked?'full':'short'):e.target.checked);if(k==='wake'){if(on)OR.awake(e.target.checked)}else changed=true;sheetRe()}},
+  close:function(){sheetRe=null;OR.$('#sheet').onchange=null;if(changed)OR.render(true)}})
 };
 /* ---------- המקום שלי ----------
    כל שורה: <p class="l" data-l="מזהה">. המקום נשמר לבד, ובנגיעה בסימנייה נשמר בדיוק כאן. */
 var on=null;
 OR.read={
- tools:function(){return ui.b('stophere',OR.i('bookmark',21),'ib','עצרתי כאן')+ui.b('textsize',OR.i('textsize',21),'ib','גודל ותצוגה')},
+ /* size: גודל ותצוגה בלבד, למסך בלי סימנייה. tools: גם סימנייה. הסימנייה נראית רק כשהמסך זוכר מקום ויש לה מקום בסרגל, ותמיד בתוך ״תצוגה״ */
+ size:function(){return '<span class="fss" role="group" aria-label="גודל האותיות">'+ui.b('fs:2',AP,'','להגדיל את האותיות')+ui.b('fs:-2',AM,'','להקטין את האותיות')+'</span>'+ui.b('textsize','תצוגה','dsp','תצוגה: ניקוד, טעמים, צבע הדף')},
+ tools:function(){return ui.b('stophere',OR.i('bookmark',21),'ib bm','עצרתי כאן')+OR.read.size()},
+ head:headH,
  /* o.key לשמירת מקום, o.hours כמה זמן לזכור, o.onstop(line) לקריאה משותפת, o.done() כשהגיעו לסוף */
  attach:function(root,o){
   o=o||{};var ls=[].slice.call(root.querySelectorAll('.l')),pr=OR.$('.prog i',root),pl=OR.store.get('place',{}),me=o.key&&pl[o.key];
   on={root:root,o:o,ls:ls,at:null};
-  if(St.get('wake',true))OR.awake(true);
-  function top(){var i,r;for(i=0;i<ls.length;i++){r=ls[i].getBoundingClientRect();if(r.bottom>96)return ls[i]}return ls[ls.length-1]}
+  document.documentElement.classList.add('rdon');if(St.get('wake',true))OR.awake(true);
+  function top(){var i,r,h=headH()+40;for(i=0;i<ls.length;i++){r=ls[i].getBoundingClientRect();if(r.bottom>h)return ls[i]}return ls[ls.length-1]}
   on.top=top;var tm=0;
   on.scroll=function(){if(tm)return;tm=requestAnimationFrame(function(){tm=0;if(!on)return;var h=document.documentElement.scrollHeight-innerHeight,p=h>0?Math.min(1,scrollY/h):1;if(pr)pr.style.width=(p*100).toFixed(1)+'%';var t=top();if(t&&t!==on.at){on.at=t;if(o.online)o.online(t.dataset.l,t)}if(p>.985&&o.done&&!on.fin){on.fin=true;o.done()}})};
   addEventListener('scroll',on.scroll,{passive:true});on.scroll();
@@ -91,7 +117,7 @@ OR.read={
  save:function(mark){if(!on||!on.o.key)return;var t=mark||on.at||on.top();if(!t)return;var pl=Object.assign({},OR.store.get('place',{})),h=document.documentElement.scrollHeight-innerHeight;
   if(!mark&&(scrollY<160||h-scrollY<60)){if(!(pl[on.o.key]||{}).m)delete pl[on.o.key]}else if(mark||!(pl[on.o.key]||{}).m)pl[on.o.key]={l:t.dataset.l,at:Date.now(),t:on.o.title||'',p:OR.path(),m:mark?1:0};
   var k=Object.keys(pl);if(k.length>60)k.sort(function(a,b){return pl[a].at-pl[b].at}).slice(0,k.length-60).forEach(function(x){delete pl[x]});OR.store.set('place',pl)},
- detach:function(){if(!on)return;OR.read.save();removeEventListener('scroll',on.scroll);OR.awake(false);on=null},
+ detach:function(){if(!on)return;OR.read.save();removeEventListener('scroll',on.scroll);OR.awake(false);document.documentElement.classList.remove('rdon');on=null},
  bar:'<div class="prog" aria-hidden="true"><i></i></div>'
 };
 OR.act.stophere=function(){if(!on)return;var t=on.top();if(!t)return;var was=t.classList.contains('mark');[].forEach.call(on.root.querySelectorAll('.mark'),function(x){x.classList.remove('mark')});
