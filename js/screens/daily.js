@@ -32,9 +32,15 @@ OR.dailyBox=function(n,d){
 OR.screen('halacha',function(a){return Promise.all([OR.need('halacha'),OR.need('people').catch(function(){}),OR.need('communities')]).then(function(r){
  var H=r[0],h=H.byId[a[0]]||H.today(OR.clock().focusIso);if(!h)return {t:'',html:ui.top('')+ui.empty('אין הלכה','')};
  var seen=OR.fresh.seen('hal'),pool=H.pool(OR.clock().focusIso).filter(x=>x.id!==h.id&&!seen[x.id]),same=pool.filter(x=>x.topic===h.topic),nx=OR.fresh.pick('hal',same.length?same:pool,1,h.id)[0],s=(h.src||[]).filter(function(x){return /^book\//.test(x[1])});
- return OR.threadOf('halacha/'+h.id,[s[0]&&{role:OR.bookRole(s[0][1].split('/')[1]),t:s[0][0],s:'לקרוא במקור',to:s[0][1]},h.more&&h.more[1]&&{role:'more',t:h.more[0],to:h.more[1]},nx&&{role:'halacha',t:nx.t,s:'עוד הלכה: '+nx.topic,to:'halacha/'+nx.id,last:1}]).then(function(th){
-  return {t:h.t,tab:'home',kind:'text',html:ui.top('הלכה ליום הזה',{sub:h.topic,tools:OR.read.size()})+OR.trail.html()+'<article class="prose st" style="font-size:calc(var(--fs)*.79)"><h1>'+E(h.t)+'</h1>'+ui.paras(h.b,{e:OR.erasOf(h.src)})+(h.say?'<p class="txt">'+OR.txt(OR.me().g==='f'&&h.sayf?h.sayf:h.say)+'</p>':'')+'</article>'+(h.ask?'<div class="homeb"><small>לחשוב על זה</small><p>'+E(h.ask)+'</p></div>':'')+'<div class="sec">'+OR.sources(h.src)+'<p class="sub" style="margin-top:10px;font-size:14px;color:var(--ink2)">ללימוד. למעשה, ובמקום שהמנהג שונה, שואלים רב.</p></div>'+th,
-  after:function(){OR.fresh.mark('hal',h.id)}}})})});
+ /* דף קצר נגמר קצר: ״קראתי״, ״עוד אחת קצרה״, ושורה אחת למי שרוצה להעמיק. בלי רשימת שורות גדולות מתחת */
+ var done=OR.did.has('learn.halacha'),deep=[s[0]&&ui.a(s[0][1],E(s[0][0])),h.more&&h.more[1]&&ui.a(h.more[1],E(h.more[0].replace(/^למדריך המלא · /,'המדריך המלא: ')))].filter(Boolean);
+ return {t:h.t,tab:'home',kind:'text',html:ui.top('הלכה ליום הזה',{sub:h.topic,tools:OR.read.size()})+OR.trail.html()+'<article class="prose st" style="font-size:calc(var(--fs)*.79)"><h1>'+E(h.t)+'</h1>'+ui.paras(h.b,{e:OR.erasOf(h.src)})+(h.say?'<p class="txt">'+OR.txt(OR.me().g==='f'&&h.sayf?h.sayf:h.say)+'</p>':'')+'</article>'+(h.ask?'<div class="homeb"><small>לחשוב על זה</small><p>'+E(h.ask)+'</p></div>':'')+
+  '<div class="hal-act">'+ui.b('haldone',OR.i('check',17)+'<span>'+(done?'נרשם':'קראתי')+'</span>','btn'+(done?' lite':''),'קראתי את ההלכה')+(nx?ui.a('halacha/'+nx.id,'עוד אחת קצרה'+OR.i('next',15),'btn lite','עוד הלכה קצרה: '+nx.t):'')+'</div>'+
+  (deep.length?'<p class="hal-more">להעמיק: '+deep.join(' · ')+'</p>':'')+
+  '<p class="hal-note">ללימוד. למעשה, ובמקום שהמנהג שונה, שואלים רב.</p>',
+  after:function(){OR.fresh.mark('hal',h.id)}}})});
+/* קראתי: נרשם בלימוד של היום (הלכה יומית), והכפתור אומר זאת. הדף נשאר במקומו */
+OR.act.haldone=function(_v,el){var was=OR.did.has('learn.halacha');OR.did.set('learn.halacha',was?false:1);try{if(OR.learnSync)OR.learnSync(was)}catch(e){}if(el){el.classList.toggle('lite',!was);var sp=el.querySelector('span');if(sp)sp.textContent=was?'קראתי':'נרשם'}OR.toast(was?'הסימון בוטל':OR.say({plain:'יישר כוח',short:'יישר כוח',warm:'יישר כוח, תזכו למצוות',hasid:'יישר כוח, בשמחה'}))};
 /* ---------- כשקשה לי ---------- */
 var HELP='<div class="help"><b>לא נשארים עם זה לבד</b><p>כשקשה מדי לשאת, מדברים עם אדם: בן משפחה, רב, רופא. ער״ן, עזרה ראשונה נפשית, עונים בכל שעה בטלפון 1201.</p></div>';
 /* לשון נקבה לכותרות הקצרות */

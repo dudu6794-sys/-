@@ -20,6 +20,8 @@ function hal(iso){var H=OR.sets.halacha,p=St.get('learn.hal',null),h=H&&p&&p.iso
 function state(){var iso=OR.did.iso();return {iso:iso,st:OR.engine.studyDays(iso),ps:OR.engine.studyDays(OR.clock().focusIso).psalms}}
 function today(s){return chosen().map(function(t){return {t:t,x:t.get(s)}}).filter(function(y){return y.x})}
 /* כל מה שנבחר סומן: הלימוד של היום נעשה */
+/* גם מסך אחר (דף ההלכה) יכול לעדכן אם הלימוד של היום הושלם */
+OR.learnSync=function(back){return OR.need('halacha').then(function(){return sync(back)}).catch(function(){})};
 function sync(back){var l=today(state()),all=l.length&&l.every(function(y){return OR.did.has(y.t.k)});if(all)OR.did.set('learn');else if(back&&l.length&&OR.did.has('learn'))OR.did.set('learn',false);return !!all}
 /* השורה שבדרך של היום אומרת מה בחרתי ומה נשאר */
 OR.studyLine=function(){var me=OR.me();if(me.g==='f'||OR.art.lookKey(me.father)==='chabad')return null;var l=chosen().filter(function(t){return t.id!=='avot'}),r=l.filter(function(t){return !OR.did.has(t.k)}),n=function(a){return a.slice(0,3).map(function(t){return t.n.replace(' ואחד תרגום','')}).join(', ')+(a.length>3?' ועוד':'')};

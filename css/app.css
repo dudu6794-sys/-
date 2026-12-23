@@ -832,3 +832,10 @@ body .hgStudyOptions button[aria-pressed=true]{outline:3px double Highlight;outl
 [data-big="1"] .fs-g h2,[data-big="1"] .fs-top h2,[data-big="1"] .fs-more{font-size:17px}[data-big="2"] .fs-g h2,[data-big="2"] .fs-top h2,[data-big="2"] .fs-more{font-size:18.5px}[data-big="1"] .fs-top .row b{font-size:20px}[data-big="2"] .fs-top .row b{font-size:22px}
 @media(max-width:350px){.fs-top{padding-inline:10px}.fs-r .row{gap:10px}}
 /* === סוף: החיפוש === */
+/* === הלכה ליום הזה: סוף קצר לדף קצר === */
+.hal-act{display:flex;flex-wrap:wrap;gap:10px;margin:20px var(--gut) 0}.hal-act .btn{min-height:46px;display:inline-flex;align-items:center;gap:7px}
+.hal-more{margin:16px var(--gut) 0;font-size:15px;line-height:1.6;color:var(--ink2)}.hal-more a{color:var(--link);font-weight:600}
+.hal-note{margin:10px var(--gut) 0;font-size:13.5px;color:var(--ink2)}
+/* רשימת ההקשרים: שורות קטנות יותר */
+.thread .rows a{padding-top:9px;padding-bottom:9px}.thread .rt b{font-size:16px}.thread .rt small{font-size:13.5px}
+/* === סוף: הלכה ליום הזה === */
