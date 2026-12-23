@@ -25,7 +25,7 @@ OR.dailyBox=function(n,d){
  if(Q){var q=OR.fresh.pick('qa',Q.list.filter(mine),1,d.iso)[0];if(q)rows.push(ui.row({to:'q/'+q.id,icon:ui.pi('search',46),over:'שאלה אחת',t:q.q,s:q.topic}))}
  if(!eve&&kids&&OR.me().kids)rows.push(ui.row({to:'stories/kids',icon:ui.pi('bed',46),over:'לילדים',t:'סיפורים לפני השינה',s:'קצרים, עם שאלה לסוף'}));
  /* שלושה דברים חדשים ליום, לא יותר. ״כשקשה לי״ עבר לסוף מסך היום */
- var th=OR.dailyThread&&OR.dailyThread(d);if(th)rows.splice(2,0,ui.row({to:th.to,icon:ui.pi('scroll',46),over:'למשוך בחוט',t:th.t,s:th.s}));
+ var th=OR.dailyThread&&OR.dailyThread(d);if(th)rows.splice(2,0,ui.row({to:th.to,icon:ui.pi('scroll',46),over:'זה לא נגמר כאן',t:th.t,s:th.s}));
  rows=rows.slice(0,3);
  return rows.length?ui.sec('תורה בקצרה',ui.rows(rows),{sub:'שלושה דברים קטנים להיום. דקה לכל אחד.',more:['learn','הלימוד של היום']}):''
 };

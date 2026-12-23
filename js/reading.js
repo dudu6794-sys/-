@@ -127,7 +127,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden&&on)O
 /* ---------- המשך החוט ----------
    a: [{role,t,s,to}] לפי סדר השיעור */
 var ROLE={mikra:'מקרא',shela:'שאלה',pshat:'פשט',remez:'רמז',drash:'דרש',sod:'סוד',chazal:'חז״ל',maase:'מעשה',halacha:'הלכה',tefila:'תפילה',luach:'בלוח',bayit:'הביתה',person:'מי זה',more:'ועוד'};OR.ROLE=ROLE;
-OR.threadBox=function(a,t){a=(a||[]).filter(Boolean);if(!a.length)return '';return '<section class="thread"><h2>'+E(t||'למשוך בחוט')+'</h2><div class="rows">'+a.slice(0,8).map(function(x){return ui.a(x.to,'<span class="role">'+(ROLE[x.role]||x.role||'')+'</span><span class="rt"><b>'+E(x.t)+'</b>'+(x.s?'<small>'+E(x.s)+'</small>':'')+'</span>'+OR.i('next',16,'go'),'row')}).join('')+'</div></section>'};
+OR.threadBox=function(a,t){a=(a||[]).filter(Boolean);if(!a.length)return '';return '<section class="thread"><h2>'+E(t||'זה לא נגמר כאן')+'</h2><div class="rows">'+a.slice(0,8).map(function(x){return ui.a(x.to,'<span class="role">'+(ROLE[x.role]||x.role||'')+'</span><span class="rt"><b>'+E(x.t)+'</b>'+(x.s?'<small>'+E(x.s)+'</small>':'')+'</span>'+OR.i('next',16,'go'),'row')}).join('')+'</div></section>'};
 /* הקשרים מהמקורות: לכל שורה סיבה. סדר השורות כמו בשיעור: מקרא, חז״ל, הלכה, מעשה, מי זה */
 OR.bookRole=function(id){return /^(t\d+|psalms)$/.test(id)?'mikra':/^(zohar|tikun|zh)/.test(id)?'sod':/^(m\d|b\d|y\d|rb|tosef|minor|avot|mech|sifr|tan|yalk|pes|pirk|md|tt)/.test(id)?'chazal':/^(sa\d|mb|rm|tur|shulchan|kitzur|bih|benish|arukh|ah)/.test(id)?'halacha':'more'};
 OR.prep.links=function(o){Related.init(o);return Related};

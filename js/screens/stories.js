@@ -58,7 +58,7 @@ OR.screen('story',function(a,cv){return Promise.all([OR.storyOf(a[0]),OR.need('c
   hs=OR.houseAfter?OR.houseAfter(s)||'':'',hid=(/#story\/([^"\/]+)/.exec(hs)||[])[1],nx=nextOf(s,S,me,rd,who,hid);
  var src=x.src.length?x.src:x.all||[],paint=s.pic||(s.scene?A.scene(s.scene,s.id):A.tell(s.t+' '+x.b.join(' '),who[0],s.id));
  return OR.related('story/'+s.id,14).then(function(l){var no={};who.forEach(function(p){no['person/'+p.id]=1});if(nx)no['story/'+nx.s.id]=1;if(hid)no['story/'+hid]=1;
-  /* למשוך בחוט: מי עוד קשור, ולמה. הספרים עצמם כבר בפרדס שלמעלה */
+  /* זה לא נגמר כאן: מי עוד קשור, ולמה. הספרים עצמם כבר בפרדס שלמעלה */
   return Promise.all([OR.pardesPart({pardes:x.pardes,src:src,key:x.key,chips:[],back:cv&&cv.back}),OR.threadBox(l.filter(function(y){return !no[y.to]&&/^(person|maase|tefila|luach|more)$/.test(y.role)}).slice(0,5))])}).then(function(o){var pd=o[0];
  return {t:s.t,tab:'home',kind:'text',html:ui.top('סיפור',{sub:who.map(function(p){return p.s||p.n}).join(', '),tools:ui.b('sharest:'+s.id,OR.i('share',21),'ib','שיתוף')+OR.read.size()})+OR.trail.html()+A.hero(paint,'psty')+(who[0]?A.strip(who[0]):ui.band())+
   '<article class="prose st" style="font-size:calc(var(--fs)*.79)"><h1>'+E(s.t)+'</h1>'+ui.paras(x.b,{p:x.p||s.people,c:s.c,e:x.p||(s.people||[]).length?[]:OR.erasOf(x.src)})+'</article>'+
