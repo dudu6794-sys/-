@@ -85,4 +85,8 @@ OR.screen('learn',function(a){return Promise.all([OR.need('shelf'),OR.need('hala
    ui.sec('ללמוד עוד',ui.rows(keep.map(function(id,i){return ui.row({to:'book/'+id+'/'+at[id].c+(at[id].u>1?'/'+at[id].u:''),icon:ui.pi('redribbon',44),over:'להמשיך מאיפה שעצרתי',t:OR.gloss?OR.gloss.expand(L[i],'label'):L[i]})}).concat([OR.shiurRow&&OR.shiurRow(),ui.row({to:'pardes',icon:ui.pi('books',44),t:'לכל הספרים'})])))+'</div>',
    after:function(root){root.querySelector('#lmy').addEventListener('change',function(e){var id=e.target.dataset.track;if(!id)return;var o=Object.assign({},mine()),y=e.target.getBoundingClientRect().top;if(e.target.checked)o[id]=1;else delete o[id];St.set('learn.mine',o);sync(1);draw();window.scrollBy(0,e.target.getBoundingClientRect().top-y)}); /* המתג נשאר מתחת לאצבע גם כשנוסף כרטיס למעלה */
     var w=OR.$('.lc.was',root);if(w)w.scrollIntoView({block:'center'})}}})})});
+/* ---------- סוגיות בעיון: כל אחת במקומה בגמרא, ועם וי על מה שנלמד ---------- */
+OR.prep.iyun=function(o){return {list:(o&&o.items)||[]}};
+OR.screen('iyun',function(){return OR.need('iyun').then(function(I){var rc=St.get('rc',{})||{},g={},ks=[];I.list.forEach(function(x){var k=x.tag||x.seder||'עוד';if(!g[k]){g[k]=[];ks.push(k)}g[k].push(x)});
+ return {t:'סוגיות בעיון',tab:'pardes',html:ui.top('סוגיות בעיון',{sub:I.list.length+' סוגיות, כל אחת במקומה בגמרא'})+OR.trail.html()+ks.map(function(k){return ui.sec(k,ui.rows(g[k].map(function(x){var n=rc[x.to.split('/').slice(0,3).join('/')]||0;return ui.row({to:x.to,t:x.t,s:x.s+(x.q?' · '+x.q:''),end:n&&OR.rc?OR.rc.mark(n):null})})))}).join('')}})});
 })();

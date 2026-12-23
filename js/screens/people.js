@@ -58,7 +58,7 @@ OR.findPeople=function(q,n){
 /* ---------- עמוד אדם ---------- */
 var FAM=/^(בן |אב|אמ|בנ|נינ|בת|אח|אשת|בעל|סב|נכד|נין|דוד|אחיין|חות|חמ|כלת|חתנ|גיס|צאצא|הור)/;
 function ref(x,cls){return x[1]?(/^https/.test(x[1])?'<span class="srcx">'+E(x[0])+'</span>':ui.a(x[1],E(x[0]),cls||'')):'<span class="srcx">'+E(x[0])+'</span>'}OR.refLink=ref;
-OR.sources=function(a){return a&&a.length?'<details class="fold"><summary>מקורות</summary><div class="srcs">'+a.map(function(x){return ref(x)}).join('')+'</div></details>':''};
+OR.sources=function(a){return a&&a.length?'<p class="srcl">'+a.map(function(x){return ref(x)}).join('')+'</p>':''};
 /* ---------- פרדס: איפה זה כתוב ----------
    פריט: {k:'p'|'r'|'d'|'s'|'m', l: שם המקור, path, t: משפט אחד}. רמה בלי מקור לא מוצגת */
 var LV=[['p','פשט','הפסוק ופירושו'],['r','רמז','אותיות, מספרים ושמות'],['d','דרש','מה סיפרו חז״ל'],['s','סוד','זוהר וקבלה'],['m','ועוד','בספרים נוספים']];

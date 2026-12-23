@@ -10,9 +10,21 @@ OR.prep.foods=function(a){var o={list:a.foods||a.items||a,byId:{},cats:a.cats||n
 function fn(k){var F=OR.sets.foods,x=F.first[k];return x?x.n:{custom:'לפי המנהג',ask:'תלוי, ראו בפנים',none:'בלי ברכה',covered:'נפטר בברכה אחרת'}[k]||''}
 function an(k){var F=OR.sets.foods,x=F.after[k];return x?x.n:{none:'בלי ברכה אחרונה',custom:'לפי המנהג',ask:'תלוי בכמות'}[k]||''}
 OR.foodRow=function(f){return ui.row({act:'food:'+f.id,t:f.n,s:f.after&&an(f.after)?'אחריו: '+an(f.after):f.q||'',end:'<b class="bf">'+E(fn(f.first))+'</b>'})};
-OR.act.food=function(id){var F=OR.sets.foods,f=F.byId[id],b=F.first[f.first];
- function one(c,i){var x=F.first[c.first];return '<div class="fcase"><h3>'+E(c.when||'')+'</h3><p><b class="bf">'+E(fn(c.first||f.first))+'</b>'+(c.after?' · אחריו '+(AFT[c.after]?ui.a(AFT[c.after],E(an(c.after)),'more'):E(an(c.after))):'')+'</p>'+(c.now?'<p>'+E(c.now)+'</p>':'')+(c.why?'<p class="why">'+E(c.why)+'</p>':'')+(c.src?'<p class="srcl">'+c.src.slice(0,2).map(function(y){return OR.refLink(y)}).join(' · ')+'</p>':'')+'</div>'}
- OR.sheet(f.n,(f.q?'<p class="sub" style="color:var(--ink2);margin-bottom:6px">'+E(f.q)+'</p>':'')+((f.cases||[]).length?f.cases.map(one).join(''):'<div class="blt"><small>לפני</small><b>'+E(fn(f.first))+'</b></div><div class="blt"><small>אחרי</small><b>'+E(an(f.after))+'</b></div>')+(b&&b.say?'<div class="blt"><small>נוסח הברכה: '+E(b.n)+'</small><p class="txt" style="padding:0">'+OR.txt(b.say)+'</p></div>':'')+(f.note?'<p style="margin-top:12px;color:var(--ink2)">'+E(f.note)+'</p>':'')+'<p class="sub" style="margin-top:12px;font-size:14px;color:var(--ink2)">בספק שואלים רב.</p>')};
+/* החלון של מאכל: למעלה הברכה (עם הנוסח), באמצע מתי זה משתנה, למטה הברכה האחרונה. המקורות בסוף, בשקט. */
+var BPI={bread:'bread',grain:'cake',wine:'cupgold',tree:'pomegranate',ground:'banana',allfood:'water'};
+OR.act.food=function(id){var F=OR.sets.foods,f=F.byId[id];if(!f)return;var cs=(f.cases||[]).slice(),real=function(k){return !!F.first[k]};
+ var main=cs.filter(function(c){return (c.first||f.first)===f.first&&real(f.first)})[0]||cs.filter(function(c){return real(c.first)})[0]||cs[0]||{first:f.first,after:f.after},mf=main.first||f.first,ma=main.after||f.after,b=F.first[mf],rest=cs.filter(function(c){return c!==main});
+ var seen={},src=[];cs.forEach(function(c){(c.src||[]).forEach(function(y){if(y&&y[0]&&!seen[y[0]]){seen[y[0]]=1;src.push(y)}})});
+ function aft(k,cls){return k&&an(k)?(AFT[k]?ui.a(AFT[k],E(an(k)),cls||'more'):E(an(k))):''}
+ function other(c){var cf=c.first||f.first,ca=c.after;return '<div class="fcase2"><p class="fw">'+E(c.when||'')+'</p><p class="fa"><b class="bf">'+E(fn(cf))+'</b>'+(ca&&an(ca)&&ca!==ma?'<span>אחריו: '+aft(ca)+'</span>':'')+'</p>'+([c.now,c.why].filter(Boolean).length?'<p class="why">'+E([c.now,c.why].filter(Boolean).join(' '))+'</p>':'')+'</div>'}
+ OR.sheet(f.n,
+  '<div class="fd-top">'+(BPI[mf]?ui.pi(BPI[mf],60):'')+'<div><small>'+(rest.length&&main.when?E(main.when):'מברכים לפני')+'</small><b>'+E(fn(mf))+'</b></div></div>'+
+  (b&&b.say?'<p class="txt fd-say">'+OR.txt(b.say)+'</p>':'')+
+  ([main.now,main.why].filter(Boolean).length?'<p class="why fd-why">'+E([main.now,main.why].filter(Boolean).join(' '))+'</p>':f.q&&!rest.length?'<p class="why fd-why">'+E(f.q)+'</p>':'')+
+  (rest.length?'<h3 class="fd-h">מתי זה משתנה</h3>'+rest.map(other).join(''):'')+
+  (f.note?'<p class="why fd-why">'+E(f.note)+'</p>':'')+
+  (ma&&an(ma)?'<div class="fd-end"><div><small>ואחרי שאכלו</small><b>'+E(an(ma))+'</b></div>'+(AFT[ma]?ui.a(AFT[ma],'לנוסח','btn sm lite'):'')+'</div>':'')+
+  (src.length?'<p class="srcl">'+src.slice(0,6).map(function(y){return OR.refLink(y)}).join('')+'</p>':''))};
 /* מה מברכים: שש הברכות בציורים, אחריהן מה מברכים אחרי האוכל, ולמטה לפי סוג המאכל.
    נגיעה בברכה פותחת את הנוסח שלה ואת כל המאכלים שמברכים עליהם אותה. */
 var TILE=[['bread','bread','המוציא','לחם, פיתה, חלה'],['grain','cake','מזונות','עוגה, פסטה, קרקר'],['wine','cupgold','הגפן','יין ומיץ ענבים'],['tree','pomegranate','העץ','תפוח, זית, שקד'],['ground','banana','האדמה','ירקות, בננה, אבטיח'],['allfood','water','שהכול','מים, בשר, ביצה, שוקולד']];

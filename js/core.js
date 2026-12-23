@@ -175,6 +175,12 @@ D.addEventListener('click',function(ev){
  var e=ev.target.closest('[data-do]');if(!e)return;var d=e.dataset.do,i=d.indexOf(':'),n=i<0?d:d.slice(0,i),v=i<0?'':d.slice(i+1);
  if(acts[n]){ev.preventDefault();acts[n](v,e,ev)}
 });
+/* מקורות בשקט: שורות קישורים ארוכות מעייפות את העין. כל שורת מקורות, בכל מסך ובכל חלון,
+   נהיית סימן קטן אחד (״מקור״ או ״3 מקורות״), והקישורים עצמם נפתחים רק בנגיעה. */
+OR.quietSrc=function(root){var l=(root||document).querySelectorAll('p.srcl,p.stsrc'),i;for(i=0;i<l.length;i++){var p=l[i],it=[].slice.call(p.querySelectorAll('a,.srcx'));if(!it.length)continue;
+  var d=document.createElement('details'),s=document.createElement('summary'),box=document.createElement('div');d.className='srcq'+(p.classList.contains('in')?' in':'');
+  s.innerHTML=ico('book',14)+'<span>'+(it.length>1?it.length+' מקורות':'מקור')+'</span>';it.forEach(function(a){box.appendChild(a)});d.appendChild(s);d.appendChild(box);p.parentNode.replaceChild(d,p)}};
+try{new MutationObserver(function(){OR.quietSrc(document)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 acts.back=function(){OR.back()};acts.again=function(){render()};acts.go=function(v){OR.closeSheet();$('#toast').className='';OR.go(v)};
 acts.sheet=function(){OR.closeSheet()};
 $('#sheet').addEventListener('click',function(e){if(e.target===this)OR.closeSheet();else if(e.target.closest('a[href^="#"]'))OR.closeSheet()});

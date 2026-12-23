@@ -11,16 +11,20 @@ function groups(){
  var f=fem(),chabad=OR.art&&OR.art.lookKey&&OR.art.lookKey(me().father)==='chabad';
  return [
   ['תפילה',[['wake','מודה אני וברכות השחר','לפתוח את היום בתודה'],f?null:['tefillin','תפילין','כל יום חול'],['shacharit',f?'תפילת הבוקר':'שחרית',''],['mincha','מנחה',''],['arvit','ערבית',''],['bed','קריאת שמע שעל המיטה','לסגור את היום']].filter(Boolean)],
-  ['לימוד',chabad?[['t:chitas','חומש, תהילים ותניא','השיעור היומי']]:[['t:halacha','הלכה יומית','הלכה אחת קצרה ביום'],['t:mikra','שניים מקרא ואחד תרגום','פרשת השבוע, עלייה ביום'],['t:mishna','משנה יומית','שתי משניות ביום'],['t:daf','הדף היומי','דף גמרא ביום'],['t:tehillim','תהילים יומי','לפי ימי החודש']]],
+  ['לימוד',chabad?[['t:chitas','חומש, תהילים ותניא','השיעור היומי']]:[['t:halacha','הלכה יומית','הלכה אחת קצרה ביום'],['t:mikra','שניים מקרא ואחד תרגום','פרשת השבוע, עלייה ביום'],['t:mishna','משנה יומית','שתי משניות ביום'],['t:daf','הדף היומי','דף גמרא ביום'],['iyun','סוגיה בעיון','סוגיה אחת ביום, במקומה בגמרא. הדף שלי יהיה לימוד, בלי סיפורים'],['t:tehillim','תהילים יומי','לפי ימי החודש']]],
   ['לב',[['moment','רגע של אמונה','סיפור קצר וחיזוק, דקה ביום'],['home',f?'תפילה אישית':'תפילה מהלב','במילים שלי'],['hitbodedut','התבודדות','לדבר עם בורא עולם במילים שלי']]],
   f?['הבית',[['candles','הדלקת נרות','בערב שבת'],['challah','הפרשת חלה','ביום שישי']]]:null
  ].filter(Boolean)
 }
 function tracks(){return St.get('learn.mine',{})||{}}
+/* ערבוב קבוע ליום: אותו סדר לאורך היום, סדר אחר מחר */
+OR.shuffle=function(id,seed){var s=String(id)+'|'+String(seed),h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return ('0000000'+(h>>>0).toString(16)).slice(-8)};
 OR.mine={
+ /* למדן: נוסח אשכנז, סדר מלא ובמניין. או מי שבחר ״סוגיה בעיון״. הדף שלו: סוגיות ולימוד, בלי סיפורים ובלי מילים טובות */
+ deep:function(){var m=OR.me(),x=St.get('mine',null)||{};return !!x.iyun||(m.g!=='f'&&m.rite==='ash'&&m.mode==='full'&&!!m.minyan)},
  /* null: האדם עוד לא בחר */
  get:function(){return St.get('mine',null)},
- has:function(k){var m=OR.mine.get();if(!m)return true;if(k==='learn'){var t=tracks();return Object.keys(t).some(function(x){return t[x]&&x!=='tehillim'})||!!m.chitas}if(k==='tehillim')return !!(tracks().tehillim||m.tehillim);return !!m[k]},
+ has:function(k){var m=OR.mine.get();if(!m)return OR.mine.deep()?!/^(moment|home|hitbodedut)$/.test(k):true;if(k==='learn'){var t=tracks();return Object.keys(t).some(function(x){return t[x]&&x!=='tehillim'})||!!m.chitas}if(k==='tehillim')return !!(tracks().tehillim||m.tehillim);return !!m[k]},
  count:function(){var m=OR.mine.get();if(!m)return -1;var t=tracks();return Object.keys(m).filter(function(k){return m[k]}).length+Object.keys(t).filter(function(k){return t[k]}).length},
  /* כמה האדם לקח על עצמו: light מעט, full הרבה, steady באמצע. לפי זה מסך הבית מתאים את עצמו */
  level:function(){var m=OR.mine.get();if(!m)return 'steady';var t=tracks(),nt=Object.keys(t).filter(function(k){return t[k]}).length,np=['shacharit','mincha','arvit'].filter(function(k){return m[k]}).length,n=OR.mine.count();
