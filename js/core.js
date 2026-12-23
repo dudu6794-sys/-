@@ -194,7 +194,13 @@ var lock=null;OR.awake=function(on){try{if(on&&navigator.wakeLock&&!lock)navigat
 /* היום של האדם: מהקימה עד השינה. השקיעה לא מוחקת סימונים, וערבית של הלילה לא נראית מחר כאילו כבר נאמרה */
 OR.did={iso:function(){var n=OR.clock();return n.min<Math.min(n.z.alot,210)?OR.engine.add(n.iso,-1):n.iso},key:function(){return 'did.'+OR.did.iso()},has:function(k){return !!(OR.store.get(this.key(),{})[k])},set:function(k,v){var d=Object.assign({},OR.store.get(this.key(),{}));if(v===false)delete d[k];else d[k]=v||1;OR.store.set(this.key(),d)}};
 
-OR.start=function(){try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!(OR.native&&OR.native.kind)&&!OR.bundle)navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}try{var gm=location.pathname.match(/\/g\/([\w]{16})(?:\/(\d+))?\/?$/);if(gm)location.replace(location.pathname.replace(/g\/.*$/,'')+'#group/'+gm[1]+(gm[2]?'/'+gm[2]:'')+'/read')}catch(e){}
+OR.start=function(){
+ /* מבקשים מהדפדפן לא למחוק את מה שהאדם שמר (סימונים, בחירות, העץ שלי). בפיירפוקס זה פותח שאלה, ולכן שם לא מבקשים לבד. */
+ try{if(navigator.storage&&navigator.storage.persist&&!/Firefox/.test(navigator.userAgent)&&OR.store.get('me',{}).done)navigator.storage.persisted().then(function(y){if(!y)navigator.storage.persist()}).catch(function(){})}catch(e){}
+ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!(OR.native&&OR.native.kind)&&!OR.bundle)navigator.serviceWorker.register('sw.js').catch(function(){});
+  /* גרסה חדשה של הסידור: מי שכבר היה כאן מקבל אותה מיד. אם רק נכנס, טוענים מחדש פעם אחת. אם הוא באמצע קריאה, לא מפריעים: רק אומרים. מה שהאדם שמר לא נוגעים בו. */
+  if('serviceWorker' in navigator&&navigator.serviceWorker.controller&&location.protocol==='https:'){var t0=Date.now(),once=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(once)return;once=true;var last=0;try{last=+sessionStorage.getItem('or3.upd')||0}catch(e){}if(Date.now()-t0<9000&&Date.now()-last>60000){try{sessionStorage.setItem('or3.upd',Date.now())}catch(e){}location.reload()}else if(OR.toast)OR.toast('הסידור התעדכן. בכניסה הבאה תיפתח הגרסה החדשה.')})}
+ }catch(e){}try{var gm=location.pathname.match(/\/g\/([\w]{16})(?:\/(\d+))?\/?$/);if(gm)location.replace(location.pathname.replace(/g\/.*$/,'')+'#group/'+gm[1]+(gm[2]?'/'+gm[2]:'')+'/read')}catch(e){}
  OR.theme();nav();render(!!(history.state&&history.state.k));
  setInterval(function(){if(D.hidden)return;if(OR.store.get('theme')==='auto'&&(OR.isDark()?'dark':'light')!==D.documentElement.dataset.theme)OR.theme();if(OR.tick)OR.tick()},30000);
  D.addEventListener('visibilitychange',function(){if(D.hidden)savePos();else if(OR.tick)OR.tick()});W.addEventListener('pagehide',savePos)

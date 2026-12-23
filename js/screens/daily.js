@@ -19,15 +19,15 @@ OR.prep.chizuk=function(a){var o={list:a,byId:{}};a.forEach(function(x){o.byId[x
 /* שורות למסך היום */
 OR.dailyBox=function(n,d){
  var H=OR.sets.halacha,S=OR.sets.stories,Q=OR.sets.qa,rows=[],eve=n.min>=17*60+30||n.min<4*60,h=H&&H.today(d.iso),kids=S&&OR.fresh.pick('bed',S.list.filter(function(s){return s.kids&&(!OR.sets.bedtime||OR.sets.bedtime.byId[s.id])}).map(function(s){return {id:s.id,s:s}}).filter(function(x){return !OR.store.get('read',{})[x.id]}),1,d.iso)[0];
- if(eve&&kids)rows.push(ui.row({to:'story/'+kids.id+'/bed',icon:ui.pi('bed',46),over:'סיפור לפני השינה',t:kids.s.t,s:(kids.s.mins||1)+' דק׳ · '+(OR.me().life==='single'?'סיפור קצר לסוף היום':'לקרוא לילדים')}));
+ if(eve&&kids)rows.push(ui.row({to:'story/'+kids.id+'/bed',icon:ui.pi('bed',46),over:'סיפור לפני השינה',t:kids.s.t,s:(kids.s.mins||1)+' דק׳ · '+(OR.me().kids?'לקרוא לילדים':'סיפור קצר לסוף היום')}));
  if(h)rows.push(ui.row({to:'halacha/'+h.id,icon:ui.pi('greenbook',46),over:'הלכה ליום הזה',t:h.t,s:OR.halHint(h)}));
  var hs=OR.studyToday?OR.studyToday(d):'';if(hs)rows.push(hs);
  if(Q){var q=OR.fresh.pick('qa',Q.list.filter(mine),1,d.iso)[0];if(q)rows.push(ui.row({to:'q/'+q.id,icon:ui.pi('search',46),over:'שאלה אחת',t:q.q,s:q.topic}))}
- if(!eve&&kids&&OR.me().life!=='single')rows.push(ui.row({to:'stories/kids',icon:ui.pi('bed',46),over:'לילדים',t:'סיפורים לפני השינה',s:'קצרים, עם שאלה לסוף'}));
+ if(!eve&&kids&&OR.me().kids)rows.push(ui.row({to:'stories/kids',icon:ui.pi('bed',46),over:'לילדים',t:'סיפורים לפני השינה',s:'קצרים, עם שאלה לסוף'}));
  /* שלושה דברים חדשים ליום, לא יותר. ״כשקשה לי״ עבר לסוף מסך היום */
  var th=OR.dailyThread&&OR.dailyThread(d);if(th)rows.splice(2,0,ui.row({to:th.to,icon:ui.pi('scroll',46),over:'למשוך בחוט',t:th.t,s:th.s}));
  rows=rows.slice(0,3);
- return rows.length?ui.sec('ללמוד היום',ui.rows(rows),{more:['learn','עוד לימוד']}):''
+ return rows.length?ui.sec('תורה בקצרה',ui.rows(rows),{sub:'שלושה דברים קטנים להיום. דקה לכל אחד.',more:['learn','הלימוד של היום']}):''
 };
 OR.screen('halacha',function(a){return Promise.all([OR.need('halacha'),OR.need('people').catch(function(){}),OR.need('communities')]).then(function(r){
  var H=r[0],h=H.byId[a[0]]||H.today(OR.clock().focusIso);if(!h)return {t:'',html:ui.top('')+ui.empty('אין הלכה','')};
@@ -37,15 +37,17 @@ OR.screen('halacha',function(a){return Promise.all([OR.need('halacha'),OR.need('
   after:function(){OR.fresh.mark('hal',h.id)}}})})});
 /* ---------- כשקשה לי ---------- */
 var HELP='<div class="help"><b>לא נשארים עם זה לבד</b><p>כשקשה מדי לשאת, מדברים עם אדם: בן משפחה, רב, רופא. ער״ן, עזרה ראשונה נפשית, עונים בכל שעה בטלפון 1201.</p></div>';
+/* לשון נקבה לכותרות הקצרות */
+function FEM(t){return OR.me().g==='f'?t.replace('אני דואג','אני דואגת').replace('אני מרגיש ','אני מרגישה '):t}
 var BASE=[['דאגה','אני דואג',[23,121,27],/ביטחון|פרנסה|השגחה/],['עצב','עצוב לי',[13,42,130],/תקווה|נחמה|חיזוק|כשקשה/],['לבד','אני מרגיש לבד',[25,142,139],/חסד|חברות|קהילה/],['חולה','מישהו חולה',[20,6,30],/רפואה|תפילה|ביקור חולים/],['נפילה','נפלתי, ואני רוצה לקום',[51,32,103],/תשובה|סליחה|התחלה/]];
 OR.screen('hard',function(a){return Promise.all([OR.need('chizuk').catch(function(){return null}),OR.need('stories').catch(function(){}),OR.need('communities')]).then(function(r){
  var C=r[0],S=r[1],me=OR.me(),d=OR.engine.day(OR.clock().focusIso);
- if(!a[0])return {t:'כשקשה לי',tab:'home',html:ui.top('כשקשה לי')+'<div class="ph" style="height:150px">'+A.pic('nightwindow',{eager:1})+'</div>'+ui.band()+'<div class="prose" style="padding-top:16px"><p>לפעמים הלב כבד. לא צריך להסביר ולא צריך להיות חזק עכשיו. אפשר לבחור מה הכי קרוב למה שעובר עליך.</p></div><div class="sec">'+ui.rows((C?C.list.filter(function(x){return !x.who||x.who==='all'||x.who===me.g}).map(function(x){return ui.row({to:'hard/'+x.id,t:x.t})}):BASE.map(function(x){return ui.row({to:'hard/'+x[0],t:x[1]})})))+'</div>'+HELP};
+ if(!a[0])return {t:'כשקשה לי',tab:'home',html:ui.top('כשקשה לי')+'<div class="ph" style="height:150px">'+A.pic('nightwindow',{eager:1})+'</div>'+ui.band()+'<div class="prose" style="padding-top:16px"><p>לפעמים הלב כבד. לא צריך להסביר ולא צריך להיות חזק עכשיו. אפשר לבחור מה הכי קרוב למה שעובר עליך.</p></div><div class="sec">'+ui.rows((C?C.list.filter(function(x){return !x.who||x.who==='all'||x.who===me.g}).map(function(x){return ui.row({to:'hard/'+x.id,t:me.g==='f'&&x.tf||x.t})}):BASE.map(function(x){return ui.row({to:'hard/'+x[0],t:FEM(x[1])})})))+'</div>'+HELP};
  var x=C&&C.byId[a[0]],b=!x&&BASE.filter(function(y){return y[0]===a[0]})[0];if(!x&&!b)return {t:'',html:ui.top('')+ui.empty('לא נמצא','',ui.a('hard','חזרה','btn'))};
  var ps=x?x.psalms||[]:b[2],st=S?(x&&x.stories?x.stories.map(function(i){return S.byId[i]}).filter(Boolean):S.list.filter(function(s){return (s.tags||[]).some(function(t){return b&&b[3].test(t)})})):[],seen=OR.store.get('read',{});st=st.filter(function(s){return !seen[s.id]}).concat(st.filter(function(s){return seen[s.id]})).slice(0,3);
- return {t:x?x.t:b[1],tab:'home',kind:'text',html:ui.top('כשקשה לי',{tools:OR.read.size()})+'<article class="prose st" style="font-size:calc(var(--fs)*.79)"><h1>'+E(x?x.t:b[1])+'</h1>'+(x?ui.paras(x.open,{}):'<p>מה שמרגישים עכשיו אמיתי, ומותר להרגיש אותו. לא חייבים לפתור הכול היום.</p>')+'</article>'+
+ return {t:x?(me.g==='f'&&x.tf||x.t):FEM(b[1]),tab:'home',kind:'text',html:ui.top('כשקשה לי',{tools:OR.read.size()})+'<article class="prose st" style="font-size:calc(var(--fs)*.79)"><h1>'+E(x?(me.g==='f'&&x.tf||x.t):FEM(b[1]))+'</h1>'+(x?ui.paras(x.open,{}):'<p>מה שמרגישים עכשיו אמיתי, ומותר להרגיש אותו. לא חייבים לפתור הכול היום.</p>')+'</article>'+
   (x&&x.say?'<blockquote class="say2" style="margin:14px var(--gut) 0"><p>'+E(x.say.t)+'</p><footer>'+OR.refLink(x.say.src)+'</footer></blockquote>':'')+(x&&x.step?'<div class="homeb"><small>צעד אחד קטן, עכשיו</small><p>'+E(x.step)+'</p></div>':'')+
   (ps.length?ui.sec('פרק תהילים','<div class="chips">'+ps.map(function(n){return ui.chip({to:'psalms/'+n,t:'פרק '+OR.gem(n)})}).join('')+'</div>'):'')+
-  (x&&x.pray?ui.sec('תפילה קצרה','<div class="prose" style="padding:0">'+[].concat(x.pray).map(function(l){return '<p>'+E(l)+'</p>'}).join('')+'</div>'):'')+
+  (x&&x.pray?ui.sec('תפילה קצרה','<div class="prose" style="padding:0">'+[].concat(me.g==='f'&&x.prayf||x.pray).map(function(l){return '<p>'+E(l)+'</p>'}).join('')+'</div>'):'')+
   (st.length?ui.sec('סיפור אחד',OR.tale(st[0],{cls:'big'}),st.length>1?{more:['stories','עוד סיפורים']}:{}):'')+(!x||x.help?HELP:'')+'<div class="sec">'+ui.a('petitions','תפילות אישיות','btn lite sm')+'</div>'}})});
 })();

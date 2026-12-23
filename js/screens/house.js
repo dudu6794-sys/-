@@ -81,7 +81,7 @@ OR.screen('community',function(a){return Promise.all([OR.need('communities'),hou
  var tales=house?(st.length?ui.sec(unread.length?'סיפור מהבית':'לחזור לסיפור אהוב',tale(unread[0]||st[0],read,'big')+ui.a('community/'+c.id+'/stories','לכל '+st.length+' הסיפורים','more'))+tiles(house.tiles.t,house.tiles.l)+(house.more||[]).map(function(g){return tiles(g.t,g.l)}).join(''):'')
   :(st.length?ui.sec('סיפורים מהבית',st.slice(0,5).map(function(s,i){return OR.tale(s,{cls:i?'':'big'})}).join(''),{more:['stories/house/'+c.id,'עוד '+(st.length>5?'('+st.length+')':'')]}):'');
  return {t:title,kind:'text',html:head+
-  '<div class="hn2">'+A.houseSeal(c.id,84)+'<div><h1>'+E(c.n)+'</h1>'+(c.hello&&c.hello.shabbat?'<p class="hello">'+E(c.hello.shabbat)+'</p>':'')+'</div></div>'+
+  '<div class="hn2">'+A.houseSeal(c.id,84)+'<div><h1>'+E(c.n)+'</h1>'+(function(){/* הברכה של הבית לפי היום: שבת, מוצאי שבת, חג. ביום חול אין ברכה */var h=c.hello||{},n=OR.clock(),dn=OR.engine.day(n.iso),mo=dn.weekday===6&&n.min>=n.z.tzet,g=mo?h.motzash:dn.yomtov||dn.chol?h.hag:dn.weekday===6||dn.weekday===5?h.shabbat:'';return g?'<p class="hello">'+E(g)+'</p>':''})()+'</div></div>'+
   ((D.ask||{})[c.id]?'<p class="hs-ask">'+E(D.ask[c.id])+'</p>':'')+
   '<div class="prose">'+(c.intro?'<p>'+OR.linkNames(E(c.intro),cx)+'</p>':c.line?'<p>'+E(c.line)+'</p>':'')+'</div>'+
   (kids.length?'<div class="sec" style="padding-top:12px">'+chips(kids)+'</div>':'')+

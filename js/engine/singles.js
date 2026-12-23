@@ -386,7 +386,12 @@
       else if (e) Q.guide('candles', 'הדלקת נר ' + name[0], 'מברכים ״להדליק נר ' + name[0] + '״. הברכה לא נדפסה בסידור שבספרייה.', 'book/sa1/610/2');
       else add('candles', 'הדלקת נר ' + name[0], r('87:' + (both && k ? 11 : k ? 9 : both ? 7 : d.yomtov ? 5 : 3)));
       if (d.yomtov && !last) alive(Q, 'shehecheyanu', e ? 'יש נשים שמברכות בהדלקה ויש שסומכות על הקידוש' : 'במנהג זה מברכות בהדלקה');
-      if (e) add('after', 'תפילה אחרי ההדלקה', r('38:3', { after: 'תפלה לאחר הדלקת נרות', edit: s => s.replace(/\(פלוני בן פלוני\)\s*/g, '') }));
+      // The prayer is printed in a wife's words. A married woman, or one who did not say, reads it as it is. A woman who said she is single, widowed or divorced reads it without the line about the husband (the brackets are dropped by the reader). A man who lights is not shown it.
+      const fem = Q.woman || S.woman, life = (Q.ctx || S.ctx || {}).life || '', wed = life === 'married' || life === '';
+      const NK = '[\\u0591-\\u05C7]*', nk = w => w.split('').map(c => c === ' ' ? '\\s+' : c + NK).join('');
+      const husband = new RegExp('(' + nk('וגם תחוס ותרחם על בעלי') + '[^:]*?' + nk('בשלימות') + ')');
+      if (e && fem) add('after', 'תפילה אחרי ההדלקה', r('38:3', { after: 'תפלה לאחר הדלקת נרות', edit: s => { s = s.replace(/\(פלוני בן פלוני\)\s*/g, ''); return wed ? s : s.replace(husband, '(נשואה מוסיפה: $1)'); } }));
+      else if (e) Q.guide('after-m', 'תפילה אחרי ההדלקה', 'התפילה שנדפסה בסידור אחרי ההדלקה כתובה בלשון של אישה נשואה. מי שמדליק מוסיף בקשה במילים שלו.');
       else if (!a) add('after', 'תפילה אחרי ההדלקה', r('87:22', { paren: 'plain' }));
       if (full && !e && !a) add('children', 'תפילה על הילדים', r('87:26-31', { paren: 'drop' }));
       return { title: 'הדלקת נרות · ' + label(d) };

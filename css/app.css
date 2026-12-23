@@ -809,3 +809,26 @@ body .hgStudyOptions button[aria-pressed=true]{outline:3px double Highlight;outl
 [data-big="1"] .lc-w,[data-big="1"] .lc-h small,[data-big="1"] .lmy .sw small,[data-big="1"] .mz .sub,[data-big="1"] .mz-note{font-size:17px}[data-big="2"] .lc-w,[data-big="2"] .lc-h small,[data-big="2"] .lmy .sw small,[data-big="2"] .mz .sub,[data-big="2"] .mz-note{font-size:19px}
 .lpk{width:100%;margin:12px 0 14px}
 /* === סוף: לימוד, סיפורים ומעשר === */
+/* === החיפוש === */
+/* החיפוש. בסוף העבודה נכנס אל app.css */
+.fs-bar{gap:2px}.fs-q{position:relative;flex:1;min-width:0;margin-inline-end:6px}.fs-q input{padding-inline-end:46px;-webkit-appearance:none;appearance:none}.fs-q input::-webkit-search-cancel-button{display:none}.fs-x{position:absolute;inset-inline-end:2px;top:2px;color:var(--ink2)}.fs-x[hidden]{display:none}
+.fs-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#r{max-width:760px;margin-inline:auto;padding-bottom:28px}
+.fs-g,.fs-rec,.fs-ex,.fs-cats,.fs-mean{padding:18px var(--gut) 0}
+.fs-g h2,.fs-rec h2,.fs-top h2{font:700 15.5px/1.3 var(--ui);color:var(--spark);display:flex;align-items:center;gap:8px;margin:0 0 2px}
+.fs-n{font:600 13px/1 var(--ui);color:var(--ink2);background:var(--tint);border-radius:10px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.fs-l>.fs-r{border-bottom:1px solid var(--line)}.fs-l>.fs-r:last-child{border-bottom:0}.fs-r .row{border-bottom:0;min-height:54px;padding:8px 0}
+.fs-r .row b,.fs-r .row small,.fs-era small{overflow-wrap:anywhere}.fs-r .row small,.fs-era summary small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fs-r .row .ov{display:block;color:var(--spark)}
+.fs-r .tale{margin:0;border-bottom:0}
+.fs-top{margin:12px var(--gut) 0;padding:11px 14px 5px;border-radius:18px;background:var(--tint);border:1px solid var(--line)}
+.fs-top .row b{font-size:19px}.fs-top .fs-r+.fs-r .row b{font-size:17px}.fs-top .row:active{background:none;opacity:.7}
+.fs-more{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:4px 14px 4px 10px;margin-inline-start:-8px;font-weight:700;font-size:15px;color:var(--link);border-radius:18px}.fs-more:hover{background:var(--tint)}.fs-more svg{transform:rotate(-90deg)}
+.fs-era summary{display:flex;align-items:center;gap:13px;min-height:54px;padding:8px 0;cursor:pointer;list-style:none}.fs-era summary::-webkit-details-marker{display:none}.fs-era .rt{flex:1;min-width:0}.fs-era .rt b{display:block}.fs-era[open]>summary{border-bottom:1px solid var(--line)}.fs-era>div{padding-inline-start:14px;border-inline-start:3px solid var(--line)}
+.fs-rec h2{justify-content:space-between;margin-bottom:4px}.fs-rec .more{font-size:14px;font-weight:600;color:var(--ink2)}
+.fs-ch{padding:0;gap:0;max-width:100%}.fs-ch button{min-height:36px;padding:0 13px;font:inherit}.fs-ch button:first-child{padding-inline-end:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fs-ch .fx{display:grid;place-items:center;width:32px;padding:0;flex:none;color:var(--ink3)}
+.fs-ex p,.fs-cats p,.fs-mean p{color:var(--ink2);font-size:15px;margin-bottom:7px}.fs-mean p{font-weight:700;color:var(--ink)}
+.fs-none{padding:26px var(--gut) 0}.fs-none b{font:800 20px/1.25 var(--hd);overflow-wrap:anywhere}.fs-none p{color:var(--ink2);margin-top:3px}
+[data-big="1"] .fs-g h2,[data-big="1"] .fs-top h2,[data-big="1"] .fs-more{font-size:17px}[data-big="2"] .fs-g h2,[data-big="2"] .fs-top h2,[data-big="2"] .fs-more{font-size:18.5px}[data-big="1"] .fs-top .row b{font-size:20px}[data-big="2"] .fs-top .row b{font-size:22px}
+@media(max-width:350px){.fs-top{padding-inline:10px}.fs-r .row{gap:10px}}
+/* === סוף: החיפוש === */

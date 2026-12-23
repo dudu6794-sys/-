@@ -20,7 +20,7 @@ function uniq(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i})}
 function hilToday(P){var H=OR.sets.hilulot;if(!H)return [];var d=OR.engine.day(OR.clock().focusIso),mine=OR.family(OR.me().father),f=function(p){return ((p.c||[]).some(function(c){return mine[c]})?0:4)-(p.lvl||1)};
  return uniq(H.on(d).filter(function(r){return r.sure!==false}).map(function(r){return P.byId[r.p]})).sort(function(x,y){return f(x)-f(y)})}
 /* דמות אחת ליום: מי שיום ההילולא שלו היום, ואם אין, דמות שמתחלפת כל יום */
-function dayFig(P,hil){var p=hil.filter(function(x){return x.lvl>1})[0],iso=OR.clock().focusIso;if(p)return [p,'ההילולא היום'];
+function dayFig(P,hil){/* הילולא של היום: של הבית שלי, או של מי שכל ישראל מכירים. הילולא של בית אחר לא נדחפת לראש המסך */var mine=OR.family(OR.me().father),p=hil.filter(function(x){return x.lvl>1&&(x.lvl>=3||(x.c||[]).some(function(c){return mine[c]}))})[0],iso=OR.clock().focusIso;if(p)return [p,'ההילולא היום'];
  var l=P.list.filter(function(x){return x.lvl===3&&x.sym});return l.length?[l[A.hash('d'+iso)*7919%l.length],'דמות היום']:null}
 function figure(x){if(!x)return '';var p=x[0];return ui.a('person/'+p.id,A.hero(A.paint(p))+A.strip(p)+'<span class="dfb"><span class="dfs">'+OR.seal(p,{size:92,sym:1})+'</span><span class="dft"><small>'+E(x[1])+'</small><b>'+E(p.n)+'</b><span>'+E(p.lead||'')+'</span></span>'+OR.i('next',18,'go')+'</span>','dfig')}
 function gallery(l){return '<div class="kin wide pgal">'+l.map(function(p){return ui.a('person/'+p.id,OR.seal(p,{size:76})+'<b>'+E(p.s||p.n)+'</b>')}).join('')+'</div>'}
@@ -32,8 +32,8 @@ OR.screen('people',function(args){if(args[0])return list(args);return Promise.al
  return {t:'דור דור',tab:'people',html:ui.head('דור דור',P.list.length.toLocaleString('he')+' אנשים, מאדם הראשון ועד הדורות שלפנינו')+
  '<div class="in psr"><input type="search" id="pq" placeholder="שם, כינוי או ספר" aria-label="חיפוש אדם" autocomplete="off" enterkeyhint="search"><div class="rows" id="pr"></div></div>'+
  '<div id="pmain"><div class="in">'+figure(fig)+'</div>'+(hil.length?ui.sec('גם היום הילולא','<div class="rows">'+hil.map(function(p){return row(p)}).join('')+'</div>'):'')+
- (home.length?ui.sec('גדולי '+(c?c.n:''),gallery(home.slice(0,10)),{more:['people/house/'+me.father,home.length>10?'כל '+home.length:'לרשימה']}):'')+
- (hm.length?ui.sec('גדולי '+m.n+', מהבית של אמא',gallery(hm.slice(0,10)),{more:['people/house/'+me.mother,'לרשימה']}):'')+
+ (home.length?ui.sec('גדולי '+(c?OR.houseName(c):''),gallery(home.slice(0,10)),{more:['people/house/'+me.father,home.length>10?'כל '+home.length:'לרשימה']}):'')+
+ (hm.length?ui.sec('גדולי '+OR.houseName(m)+', מצד אמא',gallery(hm.slice(0,10)),{more:['people/house/'+me.mother,'לרשימה']}):'')+
  '<p class="in phl">'+ui.a('houses','שורשים · כל הקהילות'+OR.i('next',14),'more')+'</p>'+(OR.treeRow?'<div class="in">'+OR.treeRow()+'</div>':'')+
  (me.g==='f'?wom:'')+ui.sec('שרשרת הדורות',AGES.map(function(g){var l=g[1].filter(function(e){return P.era[e]});return l.length?'<h3 class="age"><span>'+g[0]+'</span></h3><div class="eras">'+l.map(function(e,i){return ui.a('people/era/'+e,A.pic(EPIC[e],{small:i||l.length%3!==1})+'<b>'+A.ERA_NAMES[e]+'</b><small>'+P.era[e].length+' דמויות</small>','era')}).join('')+'</div>':''}).join(''),{cls:'ages'})+
  (tr.length>9?ui.sec('שנים עשר השבטים','<div class="tribes">'+tr.map(function(p){return ui.a('person/'+p.id,OR.seal(p,{size:84,sym:1})+'<b>'+E(p.s||p.n)+'</b>'+(p.sym&&OR.symName(p.sym)?'<small>'+E(OR.symName(p.sym))+'</small>':''))}).join('')+'</div><p class="srcl trs">צבעי הדגלים לפי '+ui.a('book/rb4/2/7','במדבר רבה ב׳, ז׳')+'</p>'):'')+
@@ -44,7 +44,7 @@ function list(a){return Promise.all([OR.need('people'),OR.need('communities')]).
  var P=r[0],l=[],t='',s='',k=a[1],pic='';
  if(a[0]==='era'){l=P.era[k]||[];t=A.ERA_NAMES[k]||'';s=ABOUT[k]||''}
  else if(a[0]==='women'){l=P.list.filter(function(p){return p.g==='f'});t='נשים צדקניות';s='אימהות, נביאות, מלמדות ובעלות חסד';l.sort(function(x,y){return ORDER.indexOf(x.era)-ORDER.indexOf(y.era)})}
- else{var c=OR.community(k);l=OR.greats(k);t='גדולי '+(c?c.n:'');s='לפי סדר הדורות';l.sort(function(x,y){return ORDER.indexOf(x.era)-ORDER.indexOf(y.era)||((x.y||[])[1]||9999)-((y.y||[])[1]||9999)});pic=A.face(k)}
+ else{var c=OR.community(k);l=OR.greats(k);t='גדולי '+(c?OR.houseName(c):'');s='לפי סדר הדורות';l.sort(function(x,y){return ORDER.indexOf(x.era)-ORDER.indexOf(y.era)||((x.y||[])[1]||9999)-((y.y||[])[1]||9999)});pic=A.face(k)}
  var main=l.filter(function(p){return p.lvl>1}),more=l.filter(function(p){return !(p.lvl>1)}),gen=0,byGen=a[0]==='era'&&/tannaim|amoraim|zugot/.test(k),G=['','הראשון','השני','השלישי','הרביעי','החמישי','השישי','השביעי','השמיני'];
  function rows(x){return x.map(function(p){var h='';if(byGen&&p.gen&&p.gen!==gen){gen=p.gen;h='<h3 class="gen">הדור '+(G[gen]||gen)+'</h3>'}return h+row(p)}).join('')}
  var first=rows(main.slice(0,60)),rest=main.slice(60);

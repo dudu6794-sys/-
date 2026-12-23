@@ -35,6 +35,8 @@ function nowOf(n){
  var live=ts&&!ts.soon&&ts.id?ts:null,dn=did(k)&&k!=='shacharit'||rest;if(k==='shacharit'&&after&&!rest)dn=false;
  return {rest:rest,k:k,from:from,till:till,open:open,dn:dn,ts:ts,tef:live&&live.k==='tefillin'?live:null,same:live&&live.k===k&&open&&!dn?live:null}
 }
+/* התפילה של עכשיו, לכל מסך שצריך לדעת (החיפוש: ״העלו אותך חזן?״). k: shacharit, mincha, arvit או bed */
+OR.nowPrayer=function(){var n=OR.clock(),s=nowOf(n);return {k:s.k,open:s.open,from:s.from,till:s.till,rest:s.rest,done:s.dn}};
 function now(n,d,st){
  var cl=E().clock,e=OR.esc,T=OR.tefillin,k=st.k,dn=st.dn,open=st.open,left=st.till!=null?st.till-n.min:0,t=S[k]||'לפני השינה',u='',acts='',tef='',pl=null;
  if(dn)u='';
@@ -94,10 +96,10 @@ function day(n,st){
  /* מה שנעשה יורד מהדרך, ומה שמופיע בכרטיס "עכשיו" לא חוזר כאן. "כל היום" מראה הכול, ושם אפשר לבטל סימון. */
  var hide={};if(st){hide[st.k]=1;if(st.tef)hide.tefillin=1}
  var p=OR.dayPath(n),done=p.filter(function(x){return x.done}).length,all=OR.store.get('dayopen',false),rest=p.filter(function(x){return !x.done&&!x.gone}),left=rest.filter(function(x){return !hide[x.k]}),ci=left.findIndex(function(x){return x.is}),show=all?p:left.length<=4||ci<=2?left.slice(0,4):left.slice(0,2).concat(left.slice(ci-1,ci+1));
- var row=function(x){return '<div class="st'+(x.done?' done':'')+(x.is&&!hide[x.k]?' is':'')+'" data-k="'+x.k+'">'+ui.a(x.to,ui.pi(x.i,46)+'<span class="rt"><b>'+OR.esc(x.t)+'</b><small>'+OR.esc(x.s)+'</small></span>'+(x.past?'':'<span class="re">'+E().clock(x.at)+'</span>'),'sa')+ui.b('did:'+x.k,OR.i('check',17),'dt',(x.done?'לבטל סימון: ':'לסמן שנעשה: ')+x.t,' aria-pressed="'+!!x.done+'"')+'</div>'};
+ var row=function(x){return '<div class="st'+(x.done?' done':'')+(x.is&&!hide[x.k]?' is':'')+'" data-k="'+x.k+'">'+ui.a(x.to,ui.pi(x.i,46)+'<span class="rt"><b>'+OR.esc(x.t)+'</b><small>'+OR.esc(x.s)+'</small></span>'+(x.past?'':'<span class="re">'+E().clock(x.at,x.k==='candles'?'candles':x.k==='arvit'?'tzet':x.k==='mincha'?'minchaGedola':undefined)+'</span>'),'sa')+ui.b('did:'+x.k,OR.i('check',17),'dt',(x.done?'לבטל סימון: ':'לסמן שנעשה: ')+x.t,' aria-pressed="'+!!x.done+'"')+'</div>'};
  var fin=!rest.length&&done?'<p class="dayfin">'+ui.pi('bed',40)+'<span>'+OR.esc(OR.withName?OR.withName('הדרך של היום הושלמה'):'הדרך של היום הושלמה')+'. יישר כוח.</span></p>':'';
  return ui.sec('הדרך של היום','<div class="day">'+show.map(row).join('')+'</div>'+(all?'':fin),
- {end:ui.b('dayopen',all?'רק מה שנשאר':'כל היום','more'),sub:done&&rest.length?'נעשו '+done+' מתוך '+p.length+'.':!done&&show.length&&!OR.store.get('dayused',false)?'כשמסיימים, לוחצים על העיגול והשורה יורדת מהרשימה.':''})
+ {end:ui.b('dayopen',all?'רק מה שנשאר':'כל היום','more'),sub:done&&rest.length?(done===1?'נעשה דבר אחד מתוך ':'נעשו '+done+' מתוך ')+p.length+'.':!done&&show.length&&!OR.store.get('dayused',false)?'כשמסיימים, לוחצים על העיגול והשורה יורדת מהרשימה.':''})
 }
 OR.act.did=function(k){var was=OR.did.has(k),x=(OR.dayPath(OR.clock()).filter(function(y){return y.k===k})[0]||{}).t||'';
  var el=document.querySelector('.day .st[data-k="'+k+'"]');
@@ -132,7 +134,7 @@ OR.act.side=function(v){side=v;redo()};
 function more(){
  var g=OR.groups&&OR.groups.mine?OR.groups.mine():[],rows=g.slice(0,1).map(function(x){return ui.row({to:'group/'+x.code,icon:ui.pi('envelopes',44),t:x.heading||x.title,s:x.line||''})});
  rows.push(ui.row({to:'together',icon:ui.pi('circle',44),t:g.length?'לחלק עוד תהילים':'קוראים תהילים יחד',s:'מחלקים את הספר בין כולם, ושולחים בוואטסאפ'}));
- if(OR.treeDays)rows.push(ui.row({to:'tree',icon:ui.pi('olive',44),t:'העץ שלי',s:'המשפחה וימי השנה שלה. נשמר רק אצלך'}));
+ if(OR.treeDays)rows.push(ui.row({to:'tree',icon:ui.pi('olive',44),t:'העץ שלי',s:'המשפחה, וימי האזכרה של מי שהלכו. נשמר רק אצלך'}));
  rows.push(ui.row({to:'hard',icon:ui.pi('heart',44),t:'כשקשה לי',s:'מילה טובה, פרק תהילים וסיפור'}));
  return ui.sec('עוד בשבילך',ui.rows(rows))
 }
