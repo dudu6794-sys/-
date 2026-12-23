@@ -37,6 +37,7 @@ OR.screen('halacha',function(a){return Promise.all([OR.need('halacha'),OR.need('
  var done=OR.did.has('learn.halacha'),deep=[s[0]&&ui.a(s[0][1],E(s[0][0])),h.more&&h.more[1]&&ui.a(h.more[1],E(h.more[0].replace(/^למדריך המלא · /,'המדריך המלא: ')))].filter(Boolean);
  return {t:h.t,tab:'home',kind:'text',html:ui.top('הלכה ליום הזה',{sub:h.topic,tools:OR.read.size()})+OR.trail.html()+'<article class="prose st" style="font-size:calc(var(--fs)*.79)"><h1>'+E(h.t)+'</h1>'+ui.paras(h.b,{e:OR.erasOf(h.src)})+(h.say?'<p class="txt">'+OR.txt(OR.me().g==='f'&&h.sayf?h.sayf:h.say)+'</p>':'')+'</article>'+(h.ask?'<div class="homeb"><small>לחשוב על זה</small><p>'+E(h.ask)+'</p></div>':'')+
   '<div class="hal-act">'+ui.b('haldone',OR.i('check',17)+'<span>'+(done?'נרשם':'קראתי')+'</span>','btn'+(done?' lite':''),'קראתי את ההלכה')+(nx?ui.a('halacha/'+nx.id,'עוד אחת קצרה'+OR.i('next',15),'btn lite','עוד הלכה קצרה: '+nx.t):'')+'</div>'+
+  (OR.toolRow?OR.toolRow(h.t+' '+h.topic+' '+h.b.join(' ')):'')+
   (deep.length?'<p class="hal-more">להעמיק: '+deep.join(' · ')+'</p>':'')+
   '<p class="hal-note">ללימוד. למעשה, ובמקום שהמנהג שונה, שואלים רב.</p>',
   after:function(){OR.fresh.mark('hal',h.id)}}})});

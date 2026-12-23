@@ -11,12 +11,20 @@ function hello(n,d){
   warm:['בוקר אור ומבורך','צהריים טובים ומבורכים','ערב טוב ומבורך','לילה טוב ומבורך'][p],hasid:['א גוטן מארגן','א גוטן טאג','א גוטן אוונט','א גוטע נאכט'][p]})
 }
 /* קו היום */
+/* מה אומרת השעה הבאה, במילים של יום יום. השם המסורתי מופיע לידה בקטן */
+function plain(k,f,d){
+ return {alot:'הבוקר מתחיל. זמן ברכות השחר',misheyakir:f?'מכאן קריאת שמע של הבוקר':'מכאן טלית, תפילין וקריאת שמע',netz:'הזריחה. הזמן המובחר לשחרית',shmaMGA:'כדאי לקרוא שמע עד כאן',shmaGRA:'סוף זמן קריאת שמע של הבוקר',tefila:'סוף זמן שחרית',chatzot:'אמצע היום',minchaGedola:'מכאן אפשר להתפלל מנחה',minchaKetana:'הזמן המובחר למנחה',plag:d&&d.erev?'מכאן אפשר לקבל שבת':'פלג המנחה',candles:'הדלקת נרות',shkia:f?'השקיעה. סוף זמן מנחה':'השקיעה. סוף זמן מנחה ותפילין',tzet:'לילה. מכאן ערבית',exit:'השבת יוצאת',tzet85:'לילה למחמירים',chatzotLayla:'חצות הלילה. עדיף שמע של ערבית עד כאן'}[k]||''}
+var DONE={wake:'ברכות השחר',tefillin:'תפילין',shacharit:'שחרית',mincha:'מנחה',arvit:'ערבית',bed:'קריאת שמע',tehillim:'תהילים',learn:'לימוד'};
 function arc(n){
- /* היום כולו בפס אחד, מחצות עד חצות: לילה כהה, בוקר, יום בהיר, ערב, לילה. הנקודה היא עכשיו, עם השעה מעליה. מתחת: זריחה ושקיעה במקומן. */
+ /* היום כולו בפס אחד, מחצות עד חצות: לילה כהה, בוקר, יום בהיר, ערב, לילה. הנקודה היא עכשיו, עם השעה מעליה. מתחת: זריחה ושקיעה במקומן.
+    מה שהאדם סימן היום (התפללתי, הנחתי) מופיע על הפס כנקודה ירוקה, בשעה שבה נעשה. */
  var z=n.z,cl=E().clock,nx=n.next[0],pc=function(m){return Math.max(0,Math.min(100,100*m/1440)).toFixed(1)},now=pc(n.min),hh=function(m){m=Math.round(m);return ('0'+Math.floor(m/60)%24).slice(-2)+':'+('0'+m%60).slice(-2)};
  var g='linear-gradient(to left,#16204d 0%,#16204d '+pc(z.alot-20)+'%,#f2a65e '+pc((z.alot+z.netz)/2)+'%,#ffe08a '+pc(z.netz+25)+'%,#bfe3f2 '+pc(z.chatzot)+'%,#ffd98a '+pc(z.shkia-40)+'%,#e5795a '+pc(z.shkia+8)+'%,#16204d '+pc(z.tzet+25)+'%,#16204d 100%)';
- var edge=n.min<150?' r':n.min>1290?' l':'';
- return ui.b('times','<span class="dl"><span class="dln" style="background:'+g+'"><i style="right:'+pc(z.netz)+'%"></i><i style="right:'+pc(z.shkia)+'%"></i><b class="'+(n.min>=z.netz&&n.min<=z.shkia?'day':'nt')+'" style="right:'+now+'%"></b></span><em class="nw'+edge+'" style="right:'+now+'%">עכשיו '+hh(n.min)+'</em><span class="tk" style="right:'+pc(z.netz)+'%">זריחה '+cl(z.netz,'netz')+'</span><span class="tk" style="right:'+pc(z.shkia)+'%">שקיעה '+cl(z.shkia,'shkia')+'</span></span><span class="tx"><span>'+(nx?OR.esc(nx.n)+' <b>'+cl(nx.t,nx.k)+'</b> · בעוד '+OR.dur(nx.t-n.min):'')+'</span><span style="color:var(--link)">כל הזמנים</span></span>','arc','זמני היום: עכשיו '+hh(n.min))
+ var edge=n.min<150?' r':n.min>1290?' l':'',me=OR.me(),f=me.g==='f',dn=E().day(n.iso),marks='',said=[];
+ try{if(OR.did.iso()===n.iso)OR.did.times().forEach(function(x){if(DONE[x[0]]&&x[1]<=1440){marks+='<s style="right:'+pc(x[1])+'%"></s>';said.push(DONE[x[0]]+' '+hh(x[1]))}})}catch(e){}
+ var pl=nx?plain(nx.k,f,dn):'';
+ return ui.b('times','<span class="dl"><span class="dln" style="background:'+g+'"><i style="right:'+pc(z.netz)+'%"></i><i style="right:'+pc(z.shkia)+'%"></i>'+marks+'<b class="'+(n.min>=z.netz&&n.min<=z.shkia?'day':'nt')+'" style="right:'+now+'%"></b></span><em class="nw'+edge+'" style="right:'+now+'%">עכשיו '+hh(n.min)+'</em><span class="tk" style="right:'+pc(z.netz)+'%">זריחה '+cl(z.netz,'netz')+'</span><span class="tk" style="right:'+pc(z.shkia)+'%">שקיעה '+cl(z.shkia,'shkia')+'</span></span>'+
+  (nx?'<span class="tx2"><b>'+cl(nx.t,nx.k)+'</b><span>'+OR.esc(pl||nx.n)+'</span></span><span class="tx"><span>'+(pl?OR.esc(nx.n)+' · ':'')+'בעוד '+OR.dur(nx.t-n.min)+'</span><span style="color:var(--link)">כל הזמנים</span></span>':'<span class="tx"><span></span><span style="color:var(--link)">כל הזמנים</span></span>'),'arc','זמני היום: עכשיו '+hh(n.min)+(nx?'. '+cl(nx.t,nx.k)+' '+(pl||nx.n):'')+(said.length?'. נעשה היום: '+said.join(', '):''))
 }
 /* ---------- עכשיו: כרטיס אחד ----------
    התפילה של עכשיו, התפילין כל עוד לא הונחו, ומה מיוחד בתפילה היום. כל דבר פעם אחת.
@@ -63,10 +71,21 @@ function now(n,d,st){
  if(dn)endl='';
  return '<section class="now n2" aria-label="עכשיו">'+(st.tef&&st.tef.last?tef+head:head+tef)+endl+plh+arc(n)+'</section>'
 }
-function quick(d){
- var q=OR.me().g==='f'?(d.erev?[['pray/candles','candles','הדלקת נרות'],['pray/challah','challah','הפרשת חלה']]:[['pray/asher','washgold','אשר יצר'],['petitions','heart','תפילה מהלב']]).concat([['pray/birkat','bread','ברכת המזון'],['bless','fig','מה מברכים']]):
-  [['pray/birkat','bread','ברכת המזון'],['pray/asher','washgold','אשר יצר'],['bless','fig','מה מברכים'],['pray/way','road','תפילת הדרך']];
- return '<nav class="quick q2" aria-label="קיצורים">'+q.map(function(x){return ui.a(x[0],ui.pi(x[1],40)+'<span>'+x[2]+'</span>')}).join('')+'</nav>'
+/* קיצורים: שלושה שצריך כל היום, בסדר שבו פוגשים אותם (לפני האוכל, אחריו, ואשר יצר),
+   והרביעי משתנה לפי השעה והיום: הבדלה במוצאי שבת, נרות בערב שבת, נרות חנוכה, ספירת העומר, הלל.
+   כשאין משהו מיוחד, הרביעי הוא מה שהאדם עצמו פותח הכי הרבה, ואם אין: תפילת הדרך. */
+function quick(n){
+ var me=OR.me(),f=me.g==='f',z=n.z,dn=E().day(n.iso),tom=E().day(E().add(n.iso,1)),night=n.min>=z.tzet,c=null;
+ var q=[['bless','fig','מה מברכים'],['pray/birkat','bread','ברכת המזון'],['pray/asher','wash','אשר יצר']];
+ if(dn.weekday===6&&night&&!tom.yomtov)c=['pray/havdala','havdala','הבדלה'];
+ else if(dn.erev&&f&&n.min>=z.chatzot)c=['pray/candles','candles','הדלקת נרות'];
+ else if(dn.weekday===5&&f&&!dn.yomtov)c=['pray/challah','challah','הפרשת חלה'];
+ else if((dn.chanukah&&n.min>=z.minchaKetana||tom.chanukah&&night)&&dn.weekday!==6)c=['pray/chanukah','candle2','נרות חנוכה'];
+ else if(night&&tom.omer)c=['pray/omer','sheaf','ספירת העומר'];
+ else if((dn.rosh||dn.chanukah||dn.chol)&&n.min>=z.alot&&n.min<z.chatzot&&!dn.shabbat)c=['pray/hallel','crownharp','הלל'];
+ var live=!!c;if(!c&&OR.use){var u=OR.use.top(q.map(function(x){return x[0]}));if(u)c=['pray/'+u.k,OR.prayIcon?OR.prayIcon(u.k):'siddur',u.t]}
+ q.push(c||['pray/way','road','תפילת הדרך']);
+ return '<nav class="quick q2" aria-label="קיצורים">'+q.map(function(x,i){return ui.a(x[0],ui.pi(x[1],40)+'<span>'+OR.esc(x[2])+'</span>',i===3&&live?'now':'')}).join('')+'</nav>'
 }
 /* ---------- הדרך של היום ---------- */
 /* הדרך הולכת לפי היום של האדם (OR.did.iso): גם אחרי השקיעה, וגם אחרי חצות, זה עדיין אותו יום עד השינה */
@@ -86,6 +105,8 @@ OR.dayPath=function(n){
  add('tehillim','harp','תהילים של היום',sd&&sd.ps||'לפי ימי החודש','psalms/today',z.minchaKetana+20);
  add('arvit','arvit','ערבית','מ־'+cl(z.tzet,'tzet'),'pray/arvit',z.tzet);
  add('bed','bed','קריאת שמע שעל המיטה',t==='short'?'וחשבון נפש קצר':'לסגור את היום בשלום','pray/bed',z.tzet+150);
+ /* רק מה שהאדם קיבל על עצמו (OR.mine). מי שעוד לא בחר רואה הזמנה לבחור, לא רשימה שאחרים קבעו לו */
+ if(OR.mine&&OR.mine.get()){a=a.filter(function(x){return OR.mine.has(x.k)});if(OR.mine.has('hitbodedut')&&!a.some(function(x){return x.k==='hitbodedut'}))a.push({k:'hitbodedut',i:'olive',t:'התבודדות',s:'לדבר עם בורא עולם במילים שלי',to:'guide/hitbodedut',at:z.minchaKetana});a.sort(function(x,y){return x.at-y.at})}
  a.forEach(function(x){x.done=OR.did.has(x.k);x.gone=!x.done&&x.till!=null&&m>x.till;x.past=m>x.at});
  var i=a.findIndex(function(x){return x.k===n.svc}),cur=-1,j;for(j=0;j<a.length;j++)if(!a[j].done&&!a[j].gone&&a[j].at<=m+20)cur=j;if(i>=0&&!a[i].done&&n.svcOpen&&!(n.min<z.alot&&iso===n.iso))cur=i;if(cur<0)cur=a.findIndex(function(x){return !x.done&&!x.gone});if(cur>=0)a[cur].is=true;
  return a
@@ -95,11 +116,12 @@ OR.dayNext=function(k){var p=OR.dayPath(OR.clock()),i=p.findIndex(function(x){re
 function day(n,st){
  /* מה שנעשה יורד מהדרך, ומה שמופיע בכרטיס "עכשיו" לא חוזר כאן. "כל היום" מראה הכול, ושם אפשר לבטל סימון. */
  var hide={};if(st){hide[st.k]=1;if(st.tef)hide.tefillin=1}
+ if(OR.mine&&!OR.mine.get())return OR.mineInvite();
  var p=OR.dayPath(n),done=p.filter(function(x){return x.done}).length,all=OR.store.get('dayopen',false),rest=p.filter(function(x){return !x.done&&!x.gone}),left=rest.filter(function(x){return !hide[x.k]}),ci=left.findIndex(function(x){return x.is}),show=all?p:left.length<=4||ci<=2?left.slice(0,4):left.slice(0,2).concat(left.slice(ci-1,ci+1));
  var row=function(x){return '<div class="st'+(x.done?' done':'')+(x.is&&!hide[x.k]?' is':'')+'" data-k="'+x.k+'">'+ui.a(x.to,ui.pi(x.i,46)+'<span class="rt"><b>'+OR.esc(x.t)+'</b><small>'+OR.esc(x.s)+'</small></span>'+(x.past?'':'<span class="re">'+E().clock(x.at,x.k==='candles'?'candles':x.k==='arvit'?'tzet':x.k==='mincha'?'minchaGedola':undefined)+'</span>'),'sa')+ui.b('did:'+x.k,OR.i('check',17),'dt',(x.done?'לבטל סימון: ':'לסמן שנעשה: ')+x.t,' aria-pressed="'+!!x.done+'"')+'</div>'};
  var fin=!rest.length&&done?'<p class="dayfin">'+ui.pi('bed',40)+'<span>'+OR.esc(OR.withName?OR.withName('הדרך של היום הושלמה'):'הדרך של היום הושלמה')+'. יישר כוח.</span></p>':'';
  return ui.sec('הדרך של היום','<div class="day">'+show.map(row).join('')+'</div>'+(all?'':fin),
- {end:ui.b('dayopen',all?'רק מה שנשאר':'כל היום','more'),sub:done&&rest.length?(done===1?'נעשה דבר אחד מתוך ':'נעשו '+done+' מתוך ')+p.length+'.':!done&&show.length&&!OR.store.get('dayused',false)?'כשמסיימים, לוחצים על העיגול והשורה יורדת מהרשימה.':''})
+ {end:ui.b('mine','קיבלתי על עצמי','more')+(p.length>4?ui.b('dayopen',all?'רק מה שנשאר':'כל היום','more'):''),sub:!p.length?'עוד לא נבחר כלום. לוחצים על ״קיבלתי על עצמי״ ובוחרים.':!show.length&&rest.length?'מה שקיבלת על עצמך מחכה למעלה, בכרטיס.':done&&rest.length?(done===1?'נעשה דבר אחד מתוך ':'נעשו '+done+' מתוך ')+p.length+'.':!done&&show.length&&!OR.store.get('dayused',false)?'כשמסיימים, לוחצים על העיגול והשורה יורדת מהרשימה.':''})
 }
 OR.act.did=function(k){var was=OR.did.has(k),x=(OR.dayPath(OR.clock()).filter(function(y){return y.k===k})[0]||{}).t||'';
  var el=document.querySelector('.day .st[data-k="'+k+'"]');
@@ -131,10 +153,11 @@ function who(p,r,c,id){
 function houseName(c){return c.home||(c.group==='hasidut'?'חצר '+c.n:'הבית מ'+c.n)}OR.houseName=houseName;
 OR.act.side=function(v){side=v;redo()};
 /* ---------- עוד בשבילך: שלושה דברים שתמיד שם, בשורה אחת כל אחד ---------- */
-function more(){
+function more(lv){
  var g=OR.groups&&OR.groups.mine?OR.groups.mine():[],rows=g.slice(0,1).map(function(x){return ui.row({to:'group/'+x.code,icon:ui.pi('envelopes',44),t:x.heading||x.title,s:x.line||''})});
  rows.push(ui.row({to:'together',icon:ui.pi('circle',44),t:g.length?'לחלק עוד תהילים':'קוראים תהילים יחד',s:'מחלקים את הספר בין כולם, ושולחים בוואטסאפ'}));
  if(OR.treeDays)rows.push(ui.row({to:'tree',icon:ui.pi('olive',44),t:'העץ שלי',s:'המשפחה, וימי האזכרה של יקירינו. נשמר רק אצלך'}));
+ if(lv==='light')rows.unshift(ui.row({to:'moment',icon:ui.pi('lampbook',44),t:'רגע של אמונה',s:'ציור שקט, משפט חיזוק וסיפור קצר'}));
  rows.push(ui.row({to:'hard',icon:ui.pi('heart',44),t:'כשקשה לי',s:'מילה טובה, פרק תהילים וסיפור'}));
  return ui.sec('עוד בשבילך',ui.rows(rows))
 }
@@ -145,15 +168,23 @@ function tale(d){
  return ui.sec(OR.say({plain:'סיפור להיום',short:'מעשה קצר',warm:'סיפור שמחמם את הלב',hasid:'מעשה של צדיקים'}),OR.tale(a[0],{cls:'big'}),{more:['stories','עוד סיפורים']})
 }
 
+/* מי שקיבל על עצמו מעט מקבל קודם חיזוק: שני סיפורי אמונה וביטחון, ולא רשימת לימוד */
+var FAITH=['ביטחון','אמונה','תקווה','כשקשה','חיזוק','נחמה','השגחה','הודיה'];
+function faith(d){
+ var S=OR.sets.stories;if(!S)return '';var me=OR.me(),seen=OR.store.get('read',{});
+ var l=S.list.filter(function(s){return (!s.who||s.who==='all'||s.who===me.g)&&(s.tags||[]).some(function(t){return FAITH.indexOf(t)>=0})}),fr=l.filter(function(s){return !seen[s.id]});if(fr.length>=2)l=fr;
+ l=l.map(function(s){return [OR.shuffle?OR.shuffle(s.id,d.iso):s.id,s]}).sort(function(a,b){return a[0]<b[0]?-1:1}).slice(0,2).map(function(x){return x[1]});if(!l.length)return '';
+ return ui.sec('סיפורי אמונה וביטחון',l.map(function(s,i){return OR.tale(s,{cls:i?'':'big'})}).join(''),{sub:'צעד אחד ביום, והלב מתחזק.',more:['stories/emuna','עוד סיפורים']})
+}
 var body=null;
 function html(){
  var me=OR.me(),n=OR.clock(),d=E().day(n.focusIso,{walled:me.walled}),L=A.look(me.father),lt=A.light(n.min,n.z),ev=d.events.slice(0,2),city=E().cities.find(function(c){return c.id===me.city})||{n:''};
- var st=nowOf(n);
+ var st=nowOf(n),lv=OR.mine?OR.mine.level():'steady';
  var sub=[d.weekday===6?'':'יום '+['ראשון','שני','שלישי','רביעי','חמישי','שישי'][d.weekday],ev.length?ev.join(' · '):d.parasha?'פרשת '+d.parasha:'',city.n].filter(Boolean).join(' · ');
  return '<div class="homepage"><div class="hero" style="--lt:'+lt.top+';--ln:'+(lt.n*.62).toFixed(2)+';--lg:'+lt.g+'">'+A.pic(A.face(me.father),{eager:1})+'<i class="lt"></i><i class="lg"></i><i class="sh"></i>'+
  '<div class="ht"><span class="logo">אור יומי</span><span class="hi">'+ui.a('search',OR.i('search',22),'ib','חיפוש')+ui.a('calendar',OR.i('calendar',22),'ib','לוח')+ui.a('settings',OR.i('settings',22),'ib','הבית שלי והגדרות')+'</span></div>'+
  '<div class="hd"><div class="hello">'+OR.esc(OR.withName(hello(n,E().day(n.iso))))+'</div><h1>'+(n.after?'<span style="font-size:.5em;font-weight:700;display:block">ליל</span>':'')+OR.esc(d.hebrew.d+' ב'+d.month)+'</h1><p>'+OR.esc(sub)+'</p></div></div><div class="band"></div>'+
- '<div class="homegrid"><div class="ca">'+now(n,d,st)+quick(E().day(n.iso))+(OR.pointsBox?OR.pointsBox(n,d):'')+day(n,st)+OR.askMe()+'</div><div class="cb">'+(OR.dailyBox?OR.dailyBox(n,d):'')+tale(d)+house(n,d)+more()+'</div></div></div>'
+ '<div class="homegrid"><div class="ca">'+now(n,d,st)+quick(n)+(OR.pointsBox?OR.pointsBox(n,d):'')+day(n,st)+OR.askMe()+'</div><div class="cb">'+(lv==='light'?faith(d):OR.dailyBox?OR.dailyBox(n,d):'')+house(n,d)+tale(d)+more(lv)+'</div></div></div>'
 }
 function redo(){if(!body)return;var y=scrollY;body.innerHTML=html();window.scrollTo(0,y)}
 OR.tick=function(){if(OR.cur().path==='home'&&body&&!OR.$('#sheet').open)redo()};

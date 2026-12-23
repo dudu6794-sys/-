@@ -97,7 +97,9 @@ A.face=function(id){var L=LOOKS[A.lookKey(id)],c=OR.community&&OR.community(id);
 var MAIN={morocco:1,tunisia:1,egypt:1,iraq:1,kurdistan:1,syria:1,iran:1,bukhara:1,caucasus:1,yemen:1,ethiopia:1,india:1,turkey:1,italy:1,jerusalem:1,yekke:1,litvak:1,poland:1,hungary:1,russia:1,breslov:1,chabad:1,gur:1,belz:1,religious:1};
 A.pic=function(k,o){o=o||{};return '<img class="pic '+(o.cls||'')+'" src="'+U('img/'+(o.small?'t':'p')+'/'+k+'.webp')+'" alt="'+OR.esc(o.alt||'')+'"'+(o.eager?'':' loading="lazy"')+' decoding="async">'};
 /* סמל מצויר קטן על רקע שקוף: img/i */
-A.pi=function(k,s){return '<img class="pi" src="'+U('img/i/'+k+'.webp')+'" width="'+(s||46)+'" height="'+(s||46)+'" alt="" decoding="async">'};
+/* כלי הכסף החיוורים הוחלפו בגרסה חמה ומוזהבת, שנראית גם בגודל קטן וגם על רקע בהיר */
+var PIX={wash:'washgold',cup:'cupgold',candles:'candlesgold',havdala:'havdalagold'};
+A.pi=function(k,s){k=PIX[k]||k;return '<img class="pi" src="'+U('img/i/'+k+'.webp')+'" width="'+(s||46)+'" height="'+(s||46)+'" alt="" decoding="async">'};
 var SCENES={desert:['b-t4','camp','stream','b-t3','caravan'],sea:['sahel','b-t1','c-arch','port','s-sea'],river:['babylon','b-t14','nile','s-birds','harpstream'],ship:['b-t19','port','s-sea'],snowvillage:['scholar','lita','snowwalls','polin'],village:['galitzia','walker','fieldgate','b-t33','hills'],
  citygate:['b-t37','newhome','eretz','door','s-wall'],jerusalem:['yerushalmi','b-t9','b-t25','eretz','s-wall','b-t12'],field:['sunrise','fieldgate','birches','s-animals','hills','noon'],wheat:['b-t31','sheaves','fieldgate','s-omer','s-shavuot'],orchard:['blossom','b-t13','c-bee','s-trees','s-shvat'],forest:['birches','polin','b-t28','harpblossom'],
  mountain:['b-t18','b-t5','b-t2','b-t20'],cave:['spark','b-t36','oillamp'],courtyard:['aram','maghreb','sfarad','rosecourt','alley'],beitmidrash:['lita','b-bavli','desk','lectern','c-study','scrolldesk','threebooks'],market:['b-t17','platter','apple','palm','s-shavuot'],road:['path','fieldgate','sunrise','walker','caravan'],

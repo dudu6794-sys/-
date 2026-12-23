@@ -24,7 +24,7 @@ small{font-size:.86em;color:var(--ink2);font-weight:500}
 #app{max-width:680px;margin:0 auto;padding-bottom:calc(var(--nav) + 40px + var(--safe));min-height:100vh}
 .bare #app{padding-bottom:calc(30px + var(--safe))}.bare #nav{display:none}
 #nav{position:fixed;inset:auto 0 0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe)}
-.nb{display:grid;grid-template-columns:repeat(5,1fr);max-width:680px;margin:auto;height:var(--nav)}
+.nb{display:grid;grid-template-columns:repeat(6,1fr);max-width:680px;margin:auto;height:var(--nav)}
 .nb a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--ink2);position:relative}
 .nb a.on{color:var(--link)}.nb a.on::before{content:"";position:absolute;top:-1px;width:34px;height:3px;border-radius:0 0 4px 4px;background:var(--c3)}
 .ib{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;color:inherit}.ib:hover{background:var(--tint)}
@@ -839,3 +839,16 @@ body .hgStudyOptions button[aria-pressed=true]{outline:3px double Highlight;outl
 /* רשימת ההקשרים: שורות קטנות יותר */
 .thread .rows a{padding-top:9px;padding-bottom:9px}.thread .rt b{font-size:16px}.thread .rt small{font-size:13.5px}
 /* === סוף: הלכה ליום הזה === */
+/* === קיבלתי על עצמי, קיצורים, עוד === */
+.mi-in{margin:0 0 6px;font-size:16px;line-height:1.6;color:var(--ink2)}
+.mi-h{margin:16px 0 2px;font:700 17px/1.3 var(--hd);color:var(--spark)}
+.mi-f{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 0 4px;background:var(--card)}.mi-f small{font-size:13px;color:var(--ink2)}
+.mine0 .mi-in{margin:0 0 12px}.mi-pre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mi-pre .chip{min-height:40px}
+.quick.q2 a.now{position:relative}.quick.q2 a.now::after{content:"";position:absolute;top:2px;inset-inline-end:calc(50% - 26px);width:9px;height:9px;border-radius:50%;background:var(--c3);box-shadow:0 0 0 2px var(--card)}
+.xgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.xc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px 13px;border:1px solid var(--line);border-radius:14px;background:var(--card);min-height:118px}.xc .pi{width:56px;height:56px;margin-bottom:2px}.xc b{font-size:16.5px;line-height:1.25}.xc small{font-size:13.5px;line-height:1.35;color:var(--ink2)}
+@media(min-width:700px){.xgrid{grid-template-columns:repeat(4,1fr)}}
+.toolr{display:flex;flex-wrap:wrap;gap:8px;margin:14px var(--gut) 0}.toolc{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 10px;border:1px solid var(--line);border-radius:22px;background:var(--card);font-weight:650;font-size:15px;color:var(--link)}.toolc .pi{width:34px;height:34px}
+@media(max-width:350px){.nb a{font-size:11.5px}}
+.arc .tx2{display:flex;align-items:baseline;gap:8px;margin-top:2px;font-size:15.5px;line-height:1.35;color:var(--ink)}.arc .tx2 b{font-variant-numeric:tabular-nums;font-size:16.5px}.arc .tx2 span{font-weight:600}
+.arc .dln s{position:absolute;top:-2px;width:8px;height:8px;margin-right:-4px;border-radius:50%;background:#2e9e5b;box-shadow:0 0 0 2px var(--card);text-decoration:none}
+/* === סוף: קיבלתי על עצמי === */

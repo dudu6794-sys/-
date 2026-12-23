@@ -120,7 +120,7 @@ OR.closeSheet=function(){var s=$('#sheet');if(s.open){s.close();if(sheet&&sheet.
 
 /* ---------- ניווט ----------
    כל מסך: OR.screen('name',function(args){return {t,tab,html,after,bare}}) או הבטחה */
-var screens={},TABS=[['home','home','היום'],['siddur','siddur','סידור'],['psalms','psalms','תהילים'],['pardes','torah','פרדס'],['people','toldot','דור דור']];
+var screens={},TABS=[['home','home','היום'],['siddur','siddur','סידור'],['psalms','psalms','תהילים'],['pardes','torah','פרדס'],['people','toldot','דור דור'],['extras','more','עוד']];
 OR.screen=function(n,fn){screens[n]=fn};
 try{history.scrollRestoration='manual'}catch(e){}
 var idx=0,pos={},seq=0,cur={path:'',tab:'home'};OR.cur=function(){return cur};
@@ -192,7 +192,9 @@ var lock=null;OR.awake=function(on){try{if(on&&navigator.wakeLock&&!lock)navigat
 
 /* ---------- מה כבר נעשה היום ---------- */
 /* היום של האדם: מהקימה עד השינה. השקיעה לא מוחקת סימונים, וערבית של הלילה לא נראית מחר כאילו כבר נאמרה */
-OR.did={iso:function(){var n=OR.clock();return n.min<Math.min(n.z.alot,210)?OR.engine.add(n.iso,-1):n.iso},key:function(){return 'did.'+OR.did.iso()},has:function(k){return !!(OR.store.get(this.key(),{})[k])},set:function(k,v){var d=Object.assign({},OR.store.get(this.key(),{}));if(v===false)delete d[k];else d[k]=v||1;OR.store.set(this.key(),d)}};
+OR.did={iso:function(){var n=OR.clock();return n.min<Math.min(n.z.alot,210)?OR.engine.add(n.iso,-1):n.iso},key:function(){return 'did.'+OR.did.iso()},has:function(k){return !!(OR.store.get(this.key(),{})[k])},set:function(k,v){var d=Object.assign({},OR.store.get(this.key(),{}));if(v===false)delete d[k];else{var at=1;try{var n=OR.clock();at=Math.max(1,Math.round(n.min+(this.iso()!==n.iso?1440:0)))}catch(e){}d[k]=v&&v!==1&&v!==true?v:at}OR.store.set(this.key(),d)},
+ /* מה נעשה היום, ומתי: [[מפתח, דקות מחצות]] */
+ times:function(){var d=OR.store.get(this.key(),{});return Object.keys(d).filter(function(k){return typeof d[k]==='number'&&d[k]>1}).map(function(k){return [k,d[k]]})}};
 
 OR.start=function(){
  /* מבקשים מהדפדפן לא למחוק את מה שהאדם שמר (סימונים, בחירות, העץ שלי). בפיירפוקס זה פותח שאלה, ולכן שם לא מבקשים לבד. */

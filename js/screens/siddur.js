@@ -4,6 +4,7 @@
 var ui=OR.ui,A=OR.art,E=OR.esc,visit={};
 var en=function(){return OR.engine};
 OR.ctx=function(iso,x){var m=OR.me();return Object.assign({life:m.life||'',kids:!!m.kids,iso:iso,rite:m.want&&!/^(edot|ash|sf)$/.test(m.want)&&visit.strict?m.want:m.rite,gender:m.g,mode:visit.mode||m.mode,minyan:visit.minyan==null?m.minyan&&m.g!=='f':visit.minyan,city:m.city,walled:m.walled,fasting:!!visit.fasting,meal:visit.meal||[],opts:visit.opts||{},packs:OR.packNow},x||{})};
+OR.prayIcon=function(k){return ICON[k]||'siddur'};
 var ICON={morning:'dawnbook',prep:'tefillin',shacharit:'morning',mincha:'mincha',arvit:'arvit',musaf:'shul',birkat:'bread',mein:'cake',nefashot:'water',asher:'washgold',bed:'bed',way:'road',shema:'siddur',candles:'candles',challah:'challah',kiddush:'cup',havdala:'havdala',hallel:'crownharp',omer:'sheaf',lulav:'myrtle',food:'fig',gomel:'rainbow',kelim:'washcup',maaser:'grape',mezuza:'gate',maakeh:'city',sheva:'redribbon',brit:'chair',pidyon:'gift',eliyahu:'lampscroll',zechirot:'parchment',ikkarim:'greenbook',manna:'tablebread',chatzot:'night',levana:'moon',kiddushDay:'grape',megilla:'scroll',chanuka:'candle2',ilanot:'almond',eruv:'tablebread',chametz:'candle2',tikun:'harp',vidui:'heart',kaparot:'heart',zemirot:'lyre',zemirotDay:'harp',shlishit:'tablebread',melave:'havdala',yizkor:'candle2',tal:'water',geshem:'storm'};
 OR.screen('siddur',function(){return Promise.all([OR.need('communities'),OR.need('guides').catch(function(){})]).then(function(){
  var me=OR.me(),n=OR.clock(),iso=n.svcIso,c=en().catalog?en().catalog(OR.ctx(n.focusIso)):{},G=OR.sets.guides;
@@ -114,6 +115,7 @@ OR.screen('pray',function(a){
   var p=en().build(key,cx());
   /* אין הסדר הזה בנוסח של האדם (חב״ד, תימן): פותחים מיד בנוסח הקרוב, ואומרים זאת בראש הדף */
   if(p.unsupported&&TMP[ctx.rite]&&!visit.rite){visit.rite=TMP[ctx.rite][0];visit.auto=ctx.rite;setTimeout(again,0);return {t:p.title,tab:'siddur',html:ui.top(p.title)+ui.wait()}}
+  if(OR.use&&!p.unsupported&&!part)OR.use.hit(key,p.title&&p.title.split(' · ')[0]);
   var d=en().day(iso,{walled:ctx.walled}),svc=/^(shacharit|mincha|arvit|musaf)$/.test(key),me=OR.me(),pre=join&&!p.unsupported?en().build('morning',cx()):null,main=p.blocks;
   if(pre&&(pre.unsupported||!pre.blocks.length))pre=null;
   if(pre){var ids={};main.forEach(function(b){ids[b.id]=1});pre=pre.blocks.map(function(b){return ids[b.id]?Object.assign({},b,{id:'morning-'+b.id}):b});p=Object.assign({},p,{blocks:pre.concat(main)})}
