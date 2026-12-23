@@ -64,8 +64,8 @@ function now(n,d,st){
  return '<section class="now n2" aria-label="עכשיו">'+(st.tef&&st.tef.last?tef+head:head+tef)+endl+plh+arc(n)+'</section>'
 }
 function quick(d){
- var q=OR.me().g==='f'?(d.erev?[['pray/candles','candles','הדלקת נרות'],['pray/challah','challah','הפרשת חלה']]:[['pray/asher','wash','אשר יצר'],['petitions','heart','תפילה מהלב']]).concat([['pray/birkat','bread','ברכת המזון'],['bless','fig','מה מברכים']]):
-  [['pray/birkat','bread','ברכת המזון'],['pray/asher','wash','אשר יצר'],['bless','fig','מה מברכים'],['pray/way','road','תפילת הדרך']];
+ var q=OR.me().g==='f'?(d.erev?[['pray/candles','candles','הדלקת נרות'],['pray/challah','challah','הפרשת חלה']]:[['pray/asher','washgold','אשר יצר'],['petitions','heart','תפילה מהלב']]).concat([['pray/birkat','bread','ברכת המזון'],['bless','fig','מה מברכים']]):
+  [['pray/birkat','bread','ברכת המזון'],['pray/asher','washgold','אשר יצר'],['bless','fig','מה מברכים'],['pray/way','road','תפילת הדרך']];
  return '<nav class="quick q2" aria-label="קיצורים">'+q.map(function(x){return ui.a(x[0],ui.pi(x[1],40)+'<span>'+x[2]+'</span>')}).join('')+'</nav>'
 }
 /* ---------- הדרך של היום ---------- */
