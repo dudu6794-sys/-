@@ -31,9 +31,9 @@ function auxOf(S,b){return (AUX[kindOf(b)]||[]).map(function(a){var x=a[2][0]===
 var NUM=/^(פרק|סימן|פרשה|מזמור|רמז|פיסקה|פיסקא|מצווה|הלכה|אות|שער|מאמר|תורה|דרוש|כלל|שורש) ([א-ת]{1,4}[׳״][א-ת]?)$/,DAF=/^דף ([א-ת״׳]+) ע״([אב])$/;
 var PL={'פרק':'פרקים','סימן':'סימנים','פרשה':'פרשות','מזמור':'מזמורים','רמז':'רמזים','פיסקה':'פסקאות','פיסקא':'פסקאות','מצווה':'מצוות','הלכה':'הלכות','אות':'אותיות','שער':'שערים','מאמר':'מאמרים','תורה':'תורות','דרוש':'דרושים','כלל':'כללים','שורש':'שורשים'};
 var PARASHA='בראשית,1,1,1|נח,1,6,9|לך לך,1,12,1|וירא,1,18,1|חיי שרה,1,23,1|תולדות,1,25,19|ויצא,1,28,10|וישלח,1,32,4|וישב,1,37,1|מקץ,1,41,1|ויגש,1,44,18|ויחי,1,47,28|שמות,2,1,1|וארא,2,6,2|בא,2,10,1|בשלח,2,13,17|יתרו,2,18,1|משפטים,2,21,1|תרומה,2,25,1|תצוה,2,27,20|כי תשא,2,30,11|ויקהל,2,35,1|פקודי,2,38,21|ויקרא,3,1,1|צו,3,6,1|שמיני,3,9,1|תזריע,3,12,1|מצורע,3,14,1|אחרי מות,3,16,1|קדושים,3,19,1|אמור,3,21,1|בהר,3,25,1|בחוקותי,3,26,3|במדבר,4,1,1|נשא,4,4,21|בהעלותך,4,8,1|שלח,4,13,1|קרח,4,16,1|חוקת,4,19,1|בלק,4,22,2|פינחס,4,25,10|מטות,4,30,2|מסעי,4,33,1|דברים,5,1,1|ואתחנן,5,3,23|עקב,5,7,12|ראה,5,11,26|שופטים,5,16,18|כי תצא,5,21,10|כי תבוא,5,26,1|ניצבים,5,29,9|וילך,5,31,1|האזינו,5,32,1|וזאת הברכה,5,33,1'.split('|').map(function(x){return x.split(',')});
-function contents(S,b,se,nx){
+function contents(S,b,se,nx){var rc=OR.rc?OR.rc.book(b.id):{};
  var h=S.heads(b.id),blocks=[],cur=null,i,x,k,pre,lastp,m,parts=[],lastPre='';
- function cls(n){return (se[n]?'r':'')+(n===nx?' nx':'')}
+ function cls(n){return (rc[n]?'d':se[n]?'r':'')+(n===nx?' nx':'')}
  for(i=0;i<h.length;i++){x=h[i];k=x.lastIndexOf(' · ');pre=k<0?'':x.slice(0,k);lastp=k<0?x:x.slice(k+3);
   var d=DAF.exec(lastp),n=!d&&NUM.exec(lastp),type=d?'daf':n?'grid:'+n[1]:'rows';
   if(b.series==='tanakh'){type='grid:'+(b.id==='psalms'?'מזמור':'פרק');n=[0,0,gem(i+1)]}
@@ -42,9 +42,9 @@ function contents(S,b,se,nx){
  blocks.forEach(function(B){var head='',kind=B.type.slice(5);
   if(B.pre!==lastPre){head='<h3 class="ch-h">'+E(B.pre)+'</h3>';lastPre=B.pre}
   if(B.type==='daf'){var by=[],q=null;B.it.forEach(function(y){if(!q||q.d!==y[1]){q={d:y[1],a:0,b:0};by.push(q)}q[y[2]==='א'?'a':'b']=y[0]});
-   parts.push(head+'<div class="dafs">'+by.map(function(q){return '<div class="df"><b>'+E(q.d)+'</b>'+(q.a?ui.a('book/'+b.id+'/'+q.a,'א׳',cls(q.a),'דף '+q.d+' עמוד א׳'):'<i></i>')+(q.b?ui.a('book/'+b.id+'/'+q.b,'ב׳',cls(q.b),'דף '+q.d+' עמוד ב׳'):'<i></i>')+'</div>'}).join('')+'</div>')}
-  else if(B.type!=='rows'){parts.push(head+(blocks.length>1||B.it.length>1?'<p class="ch-k">'+E(PL[kind]||'')+'</p>':'')+'<div class="cells">'+B.it.map(function(y){return ui.a('book/'+b.id+'/'+y[0],E(y[1]),cls(y[0]),kind+' '+y[1])}).join('')+'</div>')}
-  else for(m=0;m<B.it.length;m+=60)parts.push((m?'':head)+'<div class="rows ch-r">'+B.it.slice(m,m+60).map(function(y){return ui.a('book/'+b.id+'/'+y[0],'<span class="rt"><b>'+E(lab(y[1]))+'</b></span>'+(se[y[0]]?'<span class="re">נפתח</span>':'')+OR.i('next',16,'go'),'row '+cls(y[0]))}).join('')+'</div>')});
+   parts.push(head+'<div class="dafs">'+by.map(function(q){return '<div class="df"><b>'+E(q.d)+'</b>'+(q.a?ui.a('book/'+b.id+'/'+q.a,'א׳'+(rc[q.a]?OR.rc.mark(rc[q.a]):''),cls(q.a),'דף '+q.d+' עמוד א׳'+(rc[q.a]?', '+OR.rc.times(rc[q.a],'למדת'):'')):'<i></i>')+(q.b?ui.a('book/'+b.id+'/'+q.b,'ב׳'+(rc[q.b]?OR.rc.mark(rc[q.b]):''),cls(q.b),'דף '+q.d+' עמוד ב׳'+(rc[q.b]?', '+OR.rc.times(rc[q.b],'למדת'):'')):'<i></i>')+'</div>'}).join('')+'</div>')}
+  else if(B.type!=='rows'){parts.push(head+(blocks.length>1||B.it.length>1?'<p class="ch-k">'+E(PL[kind]||'')+'</p>':'')+'<div class="cells">'+B.it.map(function(y){return ui.a('book/'+b.id+'/'+y[0],E(y[1])+(rc[y[0]]?OR.rc.mark(rc[y[0]]):''),cls(y[0]),kind+' '+y[1]+(rc[y[0]]?', '+OR.rc.times(rc[y[0]]):''))}).join('')+'</div>')}
+  else for(m=0;m<B.it.length;m+=60)parts.push((m?'':head)+'<div class="rows ch-r">'+B.it.slice(m,m+60).map(function(y){return ui.a('book/'+b.id+'/'+y[0],'<span class="rt"><b>'+E(lab(y[1]))+'</b></span>'+(rc[y[0]]?'<span class="re rd">'+OR.rc.mark(rc[y[0]])+E(OR.rc.times(rc[y[0]]))+'</span>':se[y[0]]?'<span class="re">נפתח</span>':'')+OR.i('next',16,'go'),'row '+cls(y[0]))}).join('')+'</div>')});
  return parts}
 
 function bookPage(S,b){
@@ -168,7 +168,7 @@ function reader(S,b,c,u){
   return {t:title+(sub&&sub!==title?' · '+sub:''),tab:'pardes',kind:'text',cls:St.get('nikud',true)===false?'nonikud':'',
    html:ui.top(title,{sub:sub===title?'':sub,tools:OR.read.tools()+ui.b('rdmenu',OR.i('list',21),'ib','הדף הזה')})+OR.read.bar+OR.trail.html()+
     (R.tops.length?'<div class="bk-tops">'+R.tops.map(function(a){return ui.a('book/'+a.id+'/'+(a.c+1),E(a.book.t)+OR.i('next',14),'more')}).join('')+'</div>':'')+
-    '<div class="txt rd rd-'+kind+(tnk?'':' rd-p')+'">'+html+'</div><nav class="pn">'+prev+next+'</nav><div class="bk-th"></div><div class="sec">'+editions(id)+'</div>',
+    '<div class="txt rd rd-'+kind+(tnk?'':' rd-p')+'">'+html+'</div>'+(OR.rc?OR.rc.end(key,{verb:/^(mishna|bavli|sa)$/.test(kind)?'למדתי':'קראתי'}):'')+'<nav class="pn">'+prev+next+'</nav><div class="bk-th"></div><div class="sec">'+editions(id)+'</div>',
    after:function(root){
     var ready=!(u>1);markSeen(id,c);setAt(id,c,u);
     OR.read.attach(root,{key:key,title:title+(sub?' '+sub:''),fresh:!!u,resume:true,online:function(l){if(ready)last=+String(l).split('.')[1]||1}});

@@ -36,13 +36,13 @@ OR.screen('halacha',function(a){return Promise.all([OR.need('halacha'),OR.need('
  /* דף קצר נגמר קצר: ״קראתי״, ״עוד אחת קצרה״, ושורה אחת למי שרוצה להעמיק. בלי רשימת שורות גדולות מתחת */
  var done=OR.did.has('learn.halacha'),deep=[s[0]&&ui.a(s[0][1],E(s[0][0])),h.more&&h.more[1]&&ui.a(h.more[1],E(h.more[0].replace(/^למדריך המלא · /,'המדריך המלא: ')))].filter(Boolean);
  return {t:h.t,tab:'home',kind:'text',html:ui.top('הלכה ליום הזה',{sub:h.topic,tools:OR.read.size()})+OR.trail.html()+'<article class="prose st" style="font-size:calc(var(--fs)*.79)"><h1>'+E(h.t)+'</h1>'+ui.paras(h.b,{e:OR.erasOf(h.src)})+(h.say?'<p class="txt">'+OR.txt(OR.me().g==='f'&&h.sayf?h.sayf:h.say)+'</p>':'')+'</article>'+(h.ask?'<div class="homeb"><small>לחשוב על זה</small><p>'+E(h.ask)+'</p></div>':'')+
-  '<div class="hal-act">'+ui.b('haldone',OR.i('check',17)+'<span>'+(done?'נרשם':'קראתי')+'</span>','btn'+(done?' lite':''),'קראתי את ההלכה')+(nx?ui.a('halacha/'+nx.id,'עוד אחת קצרה'+OR.i('next',15),'btn lite','עוד הלכה קצרה: '+nx.t):'')+'</div>'+
+  '<div class="hal-act">'+ui.b('haldone:'+h.id,OR.i('check',17)+'<span>'+(done?'נרשם':'קראתי')+'</span>','btn'+(done?' lite':''),'קראתי את ההלכה')+(nx?ui.a('halacha/'+nx.id,'עוד אחת קצרה'+OR.i('next',15),'btn lite','עוד הלכה קצרה: '+nx.t):'')+'</div>'+
   (OR.toolRow?OR.toolRow(h.t+' '+h.topic+' '+h.b.join(' ')):'')+
   (deep.length?'<p class="hal-more">להעמיק: '+deep.join(' · ')+'</p>':'')+
   '<p class="hal-note">ללימוד. למעשה, ובמקום שהמנהג שונה, שואלים רב.</p>',
   after:function(){OR.fresh.mark('hal',h.id)}}})});
 /* קראתי: נרשם בלימוד של היום (הלכה יומית), והכפתור אומר זאת. הדף נשאר במקומו */
-OR.act.haldone=function(_v,el){var was=OR.did.has('learn.halacha');OR.did.set('learn.halacha',was?false:1);try{if(OR.learnSync)OR.learnSync(was)}catch(e){}if(el){el.classList.toggle('lite',!was);var sp=el.querySelector('span');if(sp)sp.textContent=was?'קראתי':'נרשם'}OR.toast(was?'הסימון בוטל':OR.say({plain:'יישר כוח',short:'יישר כוח',warm:'יישר כוח, תזכו למצוות',hasid:'יישר כוח, בשמחה'}))};
+OR.act.haldone=function(_v,el){var was=OR.did.has('learn.halacha');OR.did.set('learn.halacha',was?false:1);try{if(_v&&OR.rc){if(was)OR.rc.undo('halacha/'+_v);else OR.rc.add('halacha/'+_v)}}catch(e){}try{if(OR.learnSync)OR.learnSync(was)}catch(e){}if(el){el.classList.toggle('lite',!was);var sp=el.querySelector('span');if(sp)sp.textContent=was?'קראתי':'נרשם'}OR.toast(was?'הסימון בוטל':OR.say({plain:'יישר כוח',short:'יישר כוח',warm:'יישר כוח, תזכו למצוות',hasid:'יישר כוח, בשמחה'}))};
 /* ---------- כשקשה לי ---------- */
 var HELP='<div class="help"><b>לא נשארים עם זה לבד</b><p>כשקשה מדי לשאת, מדברים עם אדם: בן משפחה, רב, רופא. ער״ן, עזרה ראשונה נפשית, עונים בכל שעה בטלפון 1201.</p></div>';
 /* לשון נקבה לכותרות הקצרות */

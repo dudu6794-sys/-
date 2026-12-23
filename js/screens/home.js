@@ -64,10 +64,11 @@ function now(n,d,st){
  /* מה שנאמר לא מוצג שוב. כשאין עוד תפילה היום (ערב שבת וחג), הכרטיס נח: ברכה, ובלי כפתור. */
  var tomw=k==='shacharit'&&st.from>=1440,from=tomw?st.from-1440:st.from;
  if(k==='shacharit'&&!open&&!dn)u=(tomw?'מחר בבוקר, ':'')+'אפשר מ־'+cl(from,'netz');
- var go=dn?'':ui.a('pray/'+k,k==='bed'?'לקריאה':open?OR.say({plain:'להתפלל',short:'לתפילה'}):'לעיין','btn'+(!open?' lite':''));
+ var mw=null;if(!dn&&!open&&k!=='bed'){try{mw=OR.learnNext?OR.learnNext():null}catch(x){}}
+ var go=dn?'':mw?ui.a(mw.to,'<small>בינתיים</small>'+e(mw.t),'btn lite mw','בינתיים, עד התפילה: '+mw.t):ui.a('pray/'+k,k==='bed'?'לקריאה':OR.say({plain:'להתפלל',short:'לתפילה'}),'btn');
  var tm=E().day(E().add(n.iso,1)),restT=st.ts&&st.ts.k==='end'&&st.ts.title?st.ts.title:OR.withName(E().day(n.focusIso).shabbat||tm.shabbat?'שבת שלום':tm.yomtov?'חג שמח':'יישר כוח');
  var head=dn?'<div class="nl">'+ui.pi(n.night||n.min<n.z.alot?'bed':'candles',70)+'<div class="nt"><span class="k">'+e(OR.withName('יישר כוח'))+'</span><h2 class="sm">'+e(restT)+'</h2>'+(st.ts&&st.ts.k==='end'&&st.ts.small?'<p class="u">'+e(st.ts.small)+'</p>':'<p class="u">התפילות של היום נאמרו.</p>')+'</div></div>':
-  '<div class="nl">'+ui.pi({shacharit:'morning',mincha:'mincha',arvit:'arvit',bed:'bed'}[k],70)+'<div class="nt"><span class="k">'+(open?'עכשיו':k==='bed'?'לפני השינה':'התפילה הבאה')+'</span><h2'+(k==='bed'?' class="sm"':'')+'>'+(k==='bed'?'קריאת שמע שעל המיטה':t)+'</h2>'+(u&&k!=='bed'?'<p class="u">'+u+'</p>':'')+'</div></div><div class="na">'+go+acts+'</div>';
+  ui.a('pray/'+k,ui.pi({shacharit:'morning',mincha:'mincha',arvit:'arvit',bed:'bed'}[k],70)+'<span class="nt"><span class="k">'+(open?'עכשיו':k==='bed'?'לפני השינה':'התפילה הבאה')+'</span><h2'+(k==='bed'?' class="sm"':'')+'>'+(k==='bed'?'קריאת שמע שעל המיטה':t)+'</h2>'+(u&&k!=='bed'?'<span class="u">'+u+'</span>':'')+'</span>'+(open||k==='bed'?'':OR.i('next',16,'ngo')),'nl','לפתוח: '+(k==='bed'?'קריאת שמע שעל המיטה':t))+'<div class="na">'+go+acts+'</div>';
  if(dn)endl='';
  return '<section class="now n2" aria-label="עכשיו">'+(st.tef&&st.tef.last?tef+head:head+tef)+endl+plh+arc(n)+'</section>'
 }
@@ -78,7 +79,7 @@ function quick(n){
  var me=OR.me(),f=me.g==='f',z=n.z,dn=E().day(n.iso),tom=E().day(E().add(n.iso,1)),night=n.min>=z.tzet,c=null;
  var q=[['bless','fig','מה מברכים'],['pray/birkat','bread','ברכת המזון'],['pray/asher','wash','אשר יצר']];
  if(dn.weekday===6&&night&&!tom.yomtov)c=['pray/havdala','havdala','הבדלה'];
- else if(dn.erev&&f&&n.min>=z.chatzot)c=['pray/candles','candles','הדלקת נרות'];
+ else if(dn.erev&&n.min>=z.chatzot&&(f||/^(single|widowed|divorced)$/.test(me.life||'')))c=['pray/candles','candles','הדלקת נרות'];
  else if(dn.weekday===5&&f&&!dn.yomtov)c=['pray/challah','challah','הפרשת חלה'];
  else if((dn.chanukah&&n.min>=z.minchaKetana||tom.chanukah&&night)&&dn.weekday!==6)c=['pray/chanukah','candle2','נרות חנוכה'];
  else if(night&&tom.omer)c=['pray/omer','sheaf','ספירת העומר'];

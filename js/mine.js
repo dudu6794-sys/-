@@ -65,14 +65,19 @@ var TOOLS=[
  ['guides','greenbook','איך עושים','מדריכים, צעד אחרי צעד'],
  ['learn','books','הלימוד של היום','הלכה, משנה, דף ופרשה'],
  ['calendar','sundial','לוח השנה','חגים, צומות והילולות'],
- ['search','search','חיפוש','כותבים כמו שמדברים']
+ ['search','search','חיפוש','כותבים כמו שמדברים'],
+ ['pray/challah','challah','הפרשת חלה','הנוסח וסדר ההפרשה'],
+ ['pray/way','road','תפילת הדרך','לפני שיוצאים מהעיר'],
+ ['search/הרואה','rainbow','ברכות הראייה','על קשת, ים, אילנות מלבלבים וברקים'],
+ ['search/חלום','night','פתרון חלומות','מה אמרו חכמים, במסכת ברכות'],
+ ['!times','watch','זמני היום','כל זמן, ומה הוא אומר במילים פשוטות']
 ];
 OR.tools=TOOLS;
 /* כלי שקשור למה שקוראים עכשיו: הלכה או סיפור על מעשר מובילים אל המחשבון, וכן הלאה */
-var REL=[['maaser',/מעשר כספים|מעשר מ|מעשרות|לעשר|חומש לצדקה|קופת צדקה|נותנים צדקה|נתן צדקה|צדקה/],['shira',/פרק שירה/],['book/letter',/איגרת הרמב|אגרת הרמב/],['tree',/אזכרה|יום השנה|יארצייט|יום הזיכרון המשפחתי/],['together/brit',/ברית יצחק/],['psalms/tikun',/תיקון הכללי/]];
+var REL=[['maaser',/מעשר כספים|מעשר מ|מעשרות|לעשר|חומש לצדקה|קופת צדקה|נותנים צדקה|נתן צדקה|צדקה/],['shira',/פרק שירה/],['book/letter',/איגרת הרמב|אגרת הרמב/],['tree',/אזכרה|יום השנה|יארצייט|יום הזיכרון המשפחתי/],['together/brit',/ברית יצחק/],['psalms/tikun',/תיקון הכללי/],['pray/challah',/הפרשת חלה|מפריש(ים|ות|ה)? חלה|להפריש חלה/],['pray/way',/תפילת הדרך/]];
 OR.toolFor=function(text,skip){var out=[];text=String(text||'');REL.forEach(function(r){if(r[0]!==skip&&r[1].test(text)){var t=TOOLS.filter(function(x){return x[0]===r[0]})[0];if(t&&out.length<2)out.push(t)}});return out};
 OR.toolRow=function(text,skip){var l=OR.toolFor(text,skip);return l.length?'<div class="toolr">'+l.map(function(t){return ui.a(t[0],ui.pi(t[1],34)+'<span>'+E(t[2])+'</span>'+OR.i('next',14),'toolc')}).join('')+'</div>':''};
-OR.screen('extras',function(){var f=fem(),g=[['כלים',['maaser','tree','calendar','search']],['לקרוא ולומר',['shira','book/letter','psalms/tikun','mitzvot']],['קוראים יחד',['together','together/brit','together/mishna']],['חיזוק',['moment','stories/emuna','hard']],['ללמוד ולדעת',['learn','guides','bless']]];
- return {t:'עוד',tab:'extras',trail:false,html:ui.head('עוד בסידור','כל מה שיש כאן, במקום אחד')+g.map(function(x){return ui.sec(x[0],'<div class="xgrid">'+x[1].map(function(id){var t=TOOLS.filter(function(y){return y[0]===id})[0];return t?ui.a(t[0],ui.pi(t[1],56)+'<b>'+E(t[2])+'</b><small>'+E(t[3])+'</small>','xc'):''}).join('')+'</div>')}).join('')+
+OR.screen('extras',function(){var f=fem(),g=[['כלים',['maaser','!times','calendar','tree','search']],['לקרוא ולומר',['shira','book/letter','psalms/tikun','pray/way','pray/challah','mitzvot']],['קוראים יחד',['together','together/brit','together/mishna']],['חיזוק',['moment','stories/emuna','hard']],['ללמוד ולדעת',['learn','guides','bless','search/הרואה','search/חלום']]];
+ return {t:'עוד',tab:'extras',trail:false,html:ui.head('עוד בסידור','כל מה שיש כאן, במקום אחד')+g.map(function(x){return ui.sec(x[0],'<div class="xgrid">'+x[1].map(function(id){var t=TOOLS.filter(function(y){return y[0]===id})[0];return !t?'':t[0].charAt(0)==='!'?ui.b(t[0].slice(1),ui.pi(t[1],56)+'<b>'+E(t[2])+'</b><small>'+E(t[3])+'</small>','xc'):ui.a(t[0],ui.pi(t[1],56)+'<b>'+E(t[2])+'</b><small>'+E(t[3])+'</small>','xc')}).join('')+'</div>')}).join('')+
   ui.sec('שלי',ui.rows([ui.row({act:'mine',icon:ui.pi('dawnbook',44),t:'קיבלתי על עצמי',s:'מה אני עושה כל יום'}),ui.row({to:'settings',icon:ui.pi('gate',44),t:'הבית שלי והגדרות',s:'נוסח, עיר, גודל אותיות וגיבוי'})]))}});
 })();

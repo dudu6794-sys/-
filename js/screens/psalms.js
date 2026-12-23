@@ -154,8 +154,14 @@ OR.psalmHtml=function(n,o){
 };
 var head=function(n,N,sub){return '<header class="ps-h"><span class="ps-n">'+g(n)+'</span><span><h2>'+E(name(N,n)||'פרק '+G(n))+'</h2>'+(sub?'<small>'+E(sub)+'</small>':'')+'</span></header>'};
 /* מיתר הזהב: נגיעה, והוא נדלק */
-var string=function(n){var on=P.has(n);return ui.b('psread:'+n,'<i></i><span>'+(on?'נקרא':'קראתי')+'</span>','gs'+(on?' on':''),(on?'לבטל: ':'')+'קראתי את פרק '+g(n),' aria-pressed="'+on+'"')};
-OR.act.psread=function(v,e){var n=+v,on=!P.has(n),whole=P.mark([n],!on);e.classList.toggle('on',on);e.classList.remove('pl');void e.offsetWidth;if(on)e.classList.add('pl');e.setAttribute('aria-pressed',on);e.querySelector('span').textContent=on?'נקרא':'קראתי';if(whole)book()};
+var cnt=function(n,on){var c=OR.rc?OR.rc.n('ps/'+n):0;return Math.max(c,on?1:0)},lbl=function(on,c){return on?'נקרא'+(c>1?' · '+c:''):c>0?'קראתי שוב':'קראתי'};
+var string=function(n){var on=P.has(n),c=cnt(n,on);return ui.b('psread:'+n,'<i></i><span>'+lbl(on,c)+'</span>','gs'+(on?' on':''),'קראתי את פרק '+g(n)+(c?'. '+OR.rc.times(c):''),' aria-pressed="'+on+'"')};
+/* כל לחיצה סופרת: פעם, פעמיים, שלוש. טעות מבטלים מההודעה */
+OR.act.psread=function(v,e){var n=+v,was=P.has(n),whole=was?false:P.mark([n],false),c=1;
+ if(OR.rc){if(was&&!OR.rc.n('ps/'+n))OR.rc.add('ps/'+n);c=OR.rc.add('ps/'+n)}
+ e.classList.add('on');e.classList.remove('pl');void e.offsetWidth;e.classList.add('pl');e.setAttribute('aria-pressed',true);e.querySelector('span').textContent=lbl(true,c);
+ OR.toast(c>1?'נרשם. '+OR.rc.times(c)+'.':'נרשם.',['ביטול','psundo:'+n]);if(whole)book()};
+OR.act.psundo=function(v){var n=+v,c=OR.rc?OR.rc.undo('ps/'+n):0,e=OR.$('[data-do="psread:'+n+'"]');if(c<1)P.mark([n],true);if(e){var on=P.has(n);e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);e.querySelector('span').textContent=lbl(on,c)}};
 /* ספר שלם */
 function book(){var b=P.get().b;OR.sheet('ברוך ה׳','<div class="ps-done">'+OR.art.pic(OR.isDark()?'harpnight':'harpblossom')+'<h3>'+(b===1?'סיימת ספר תהילים שלם':'סיימת ספר תהילים, בפעם ה־'+b)+'</h3><p>'+E(OR.say({plain:'שכל התפילות יתקבלו לטובה.',short:'יישר כוח.',warm:'שה׳ ימלא כל משאלות הלב לטובה ולברכה.',hasid:'שנזכה לישועות גדולות ולבשורות טובות.'}))+'</p>'+ui.a('psalms','לספר הבא','btn')+'</div>')}
 

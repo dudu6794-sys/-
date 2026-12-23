@@ -23,6 +23,15 @@ function today(s){return chosen().map(function(t){return {t:t,x:t.get(s)}}).filt
 /* גם מסך אחר (דף ההלכה) יכול לעדכן אם הלימוד של היום הושלם */
 OR.learnSync=function(back){return OR.need('halacha').then(function(){return sync(back)}).catch(function(){})};
 function sync(back){var l=today(state()),all=l.length&&l.every(function(y){return OR.did.has(y.t.k)});if(all)OR.did.set('learn');else if(back&&l.length&&OR.did.has('learn'))OR.did.set('learn',false);return !!all}
+/* מה ללמוד בינתיים, עד התפילה הבאה: הלימוד הראשון שנבחר ועוד לא נעשה היום. אם אין: הלכה קצרה, ואחריה משנה */
+OR.learnNext=function(){var s=state(),me=OR.me(),l=[];try{l=today(s).filter(function(y){return !OR.did.has(y.t.k)&&y.t.id!=='tehillim'&&y.x.to})}catch(e){}
+ if(l[0])return {t:l[0].t.n.replace(' ואחד תרגום',''),to:l[0].x.to};
+ var h=null;try{h=hal(s.iso)}catch(e){}if(h&&!OR.did.has('learn.halacha'))return {t:'הלכה קצרה',to:'halacha/'+h.id};
+ if(me.g==='f')return {t:'פרק תהילים',to:'psalms/today'};
+ var m=s.st.mishna&&s.st.mishna.pair;if(m&&m.path&&!OR.did.has('learn.mishna'))return {t:'משנה אחת',to:m.path};
+ return {t:'פרק תהילים',to:'psalms/today'}};
+/* ״קראתי״ בסוף פרק שהוא הלימוד של היום (הדף, המשנה, העלייה) מסמן גם את המסלול */
+if(OR.rc)OR.rc.on(function(key,n,dir){if(key.indexOf('book/')!==0)return;var s=state(),hit=false;TR.forEach(function(t){var x=null;try{x=t.get(s)}catch(e){}var to=x&&x.to?String(x.to):'';if(to&&(to===key||to.indexOf(key+'/')===0)){OR.did.set(t.k,dir>0?1:false);hit=true}});if(hit)sync(dir<0)});
 /* השורה שבדרך של היום אומרת מה בחרתי ומה נשאר */
 OR.studyLine=function(){var me=OR.me();if(me.g==='f'||OR.art.lookKey(me.father)==='chabad')return null;var l=chosen().filter(function(t){return t.id!=='avot'}),r=l.filter(function(t){return !OR.did.has(t.k)}),n=function(a){return a.slice(0,3).map(function(t){return t.n.replace(' ואחד תרגום','')}).join(', ')+(a.length>3?' ועוד':'')};
  return {s:!l.length?'לבחור מה ללמוד בכל יום':r.length&&r.length<l.length?'נשאר: '+n(r):n(l)}};
