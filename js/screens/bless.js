@@ -7,13 +7,19 @@ var AFTER=OR.AFTER={birkat:['ברכת המזון','pray/birkat'],mezonot:['על 
 var AFT={birkat:'pray/birkat',grain:'pray/mein',wine:'pray/mein',fruit:'pray/mein',nefashot:'pray/nefashot'};
 OR.prep.foods=function(a){var o={list:a.foods||a.items||a,byId:{},cats:a.cats||null,first:a.first||{},after:a.after||{},amounts:a.amounts||{}};o.list.forEach(function(f){o.byId[f.id]=f});
  o.find=function(q,n){var k=OR.norm(q),r=[];if(k.length<2)return [];o.list.forEach(function(f){if(!f._k)f._k=[f.n].concat(f.aka||[]).map(OR.norm);var s=0;f._k.forEach(function(x,i){var v=x===k?100:x.indexOf(k)===0?72:(' '+x).indexOf(' '+k)>=0?56:x.indexOf(k)>=0?30:0;if(v-Math.min(i,9)>s)s=v-Math.min(i,9)});if(s)r.push([s-f.n.length*.2,f])});return r.sort(function(x,y){return y[0]-x[0]}).slice(0,n||12).map(function(x){return x[1]})};return o};
+/* לפי המנהג: ספרדים (גם תימן), אשכנזים (גם נוסח ספרד), חב״ד. מקרה של מנהג אחר לא מוצג, והכותרת שלו בלי ״למנהג…״ */
+function grp(){var x=OR.me().rite;return x==='edot'||x==='yemen'?'edot':x==='chabad'?'chabad':'ash'}
+function casesOf(f){var g=grp(),cs=f.cases||[],hasCh=cs.some(function(c){return c.rite==='chabad'}),out=[];
+ cs.forEach(function(c){if(c.rite&&c.rite!==g&&!(g==='chabad'&&c.rite==='ash'&&!hasCh))return;var b=c.by&&(c.by[g]||(g==='chabad'&&c.by.ash))||null,o=b?Object.assign({},c,b):Object.assign({},c);
+  o.when=String(o.when||c.when||'').replace(/^למנהג (הספרדים|האשכנזים|חב״ד): ?/,'');if(o.when)o.when=o.when.charAt(0)+o.when.slice(1);out.push(o)});return out}
+OR.foodFirst=function(f){var F=OR.sets.foods,cs=casesOf(f),m=cs.filter(function(c){return F.first[c.first]&&!/^(ask|custom|none|covered)$/.test(c.first)})[0];return m?m.first:f.first};
 function fn(k){var F=OR.sets.foods,x=F.first[k];return x?x.n:{custom:'לפי המנהג',ask:'תלוי, ראו בפנים',none:'בלי ברכה',covered:'נפטר בברכה אחרת'}[k]||''}
 function an(k){var F=OR.sets.foods,x=F.after[k];return x?x.n:{none:'בלי ברכה אחרונה',custom:'לפי המנהג',ask:'תלוי בכמות'}[k]||''}
-OR.foodRow=function(f){return ui.row({act:'food:'+f.id,t:f.n,s:f.after&&an(f.after)?'אחריו: '+an(f.after):f.q||'',end:'<b class="bf">'+E(fn(f.first))+'</b>'})};
+OR.foodRow=function(f){var k=OR.foodFirst(f);return ui.row({act:'food:'+f.id,t:f.n,s:f.after&&an(f.after)?'אחריו: '+an(f.after):f.q||'',end:'<b class="bf">'+E(fn(k))+'</b>'})};
 /* החלון של מאכל: למעלה הברכה (עם הנוסח), באמצע מתי זה משתנה, למטה הברכה האחרונה. המקורות בסוף, בשקט. */
 var BPI={bread:'bread',grain:'cake',wine:'cupgold',tree:'pomegranate',ground:'banana',allfood:'water'};
-OR.act.food=function(id){var F=OR.sets.foods,f=F.byId[id];if(!f)return;var cs=(f.cases||[]).slice(),real=function(k){return !!F.first[k]};
- var main=cs.filter(function(c){return (c.first||f.first)===f.first&&real(f.first)})[0]||cs.filter(function(c){return real(c.first)})[0]||cs[0]||{first:f.first,after:f.after},mf=main.first||f.first,ma=main.after||f.after,b=F.first[mf],rest=cs.filter(function(c){return c!==main});
+OR.act.food=function(id){var F=OR.sets.foods,f=F.byId[id];if(!f)return;var cs=casesOf(f),real=function(k){return !!F.first[k]&&!/^(ask|custom|none|covered)$/.test(k)},ff=OR.foodFirst(f);
+ var main=cs.filter(function(c){return real(c.first)})[0]||cs[0]||{first:ff,after:f.after},mf=main.first||ff,ma=main.after||f.after,b=F.first[mf],rest=cs.filter(function(c){return c!==main});
  var seen={},src=[];cs.forEach(function(c){(c.src||[]).forEach(function(y){if(y&&y[0]&&!seen[y[0]]){seen[y[0]]=1;src.push(y)}})});
  function aft(k,cls){return k&&an(k)?(AFT[k]?ui.a(AFT[k],E(an(k)),cls||'more'):E(an(k))):''}
  function other(c){var cf=c.first||f.first,ca=c.after;return '<div class="fcase2"><p class="fw">'+E(c.when||'')+'</p><p class="fa"><b class="bf">'+E(fn(cf))+'</b>'+(ca&&an(ca)&&ca!==ma?'<span>אחריו: '+aft(ca)+'</span>':'')+'</p>'+([c.now,c.why].filter(Boolean).length?'<p class="why">'+E([c.now,c.why].filter(Boolean).join(' '))+'</p>':'')+'</div>'}
@@ -30,7 +36,7 @@ OR.act.food=function(id){var F=OR.sets.foods,f=F.byId[id];if(!f)return;var cs=(f
 var TILE=[['bread','bread','המוציא','לחם, פיתה, חלה'],['grain','cake','מזונות','עוגה, פסטה, קרקר'],['wine','cupgold','הגפן','יין ומיץ ענבים'],['tree','pomegranate','העץ','תפוח, זית, שקד'],['ground','banana','האדמה','ירקות, בננה, אבטיח'],['allfood','water','שהכול','מים, בשר, ביצה, שוקולד']];
 var ENDT=[['pray/birkat','tablebread','ברכת המזון','אחרי סעודה עם לחם'],['pray/mein','fig','מעין שלוש','על המחיה, על הגפן, על העץ'],['pray/nefashot','tea','בורא נפשות','אחרי כל השאר']];
 OR.screen('bless',function(){return OR.need('foods').then(function(F){
- var cats={},by={};F.list.forEach(function(f){(cats[f.cat]=cats[f.cat]||[]).push(f);String(f.first||'').split('+').forEach(function(k){(by[k]=by[k]||[]).push(f)})});var ks=Object.keys(cats).sort(function(a,b){return cats[b].length-cats[a].length}),open='';
+ var cats={},by={};F.list.forEach(function(f){(cats[f.cat]=cats[f.cat]||[]).push(f);String(OR.foodFirst(f)||'').split('+').forEach(function(k){(by[k]=by[k]||[]).push(f)})});var ks=Object.keys(cats).sort(function(a,b){return cats[b].length-cats[a].length}),open='';
  function show(k){var isB=/^b:/.test(k),key=k.slice(2),l=isB?by[key]||[]:cats[key]||[],b=isB&&F.first[key],box=OR.$(isB?'#flb':'#flc'),other=OR.$(isB?'#flc':'#flb');
   if(other)other.innerHTML='';[].forEach.call(document.querySelectorAll('#fc .chip,#fc .bt'),function(x){x.classList.toggle('on',x.getAttribute('data-do')===(isB?'fb:':'fcat:')+key&&open!==k)});
   open=open===k?'':k;if(!box)return;
